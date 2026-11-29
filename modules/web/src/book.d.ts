@@ -1,4 +1,4 @@
-/** https://github.com/gedoor/legado/tree/master/app/src/main/java/io/legado/app/data/entities */
+/** https://github.com/farfarfun-read/funread-app/tree/main/app/src/main/java/com/farfarfun/funread/data/entities */
 export type BaseBook = {
   name: string
   author: string

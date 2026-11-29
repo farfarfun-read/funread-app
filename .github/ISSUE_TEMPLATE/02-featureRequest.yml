@@ -1,40 +1,25 @@
-name: 功能请求 / Features
-description: Request new features
-labels: ["需求"]
+name: 功能建议 / Feature Request
+description: 提出新功能或优化建议
+labels: ["enhancement"]
 body:
   - type: checkboxes
+    id: checklist
     attributes:
-      label: 确认 / Assignments
-      description: 提交issue请确保完成以下前提，否则该issue可能被忽略 / Make sure you read checkbox below 
+      label: 提交前确认 / Before Submitting
       options:
-        - label: 搜索现有issues，不存在相似或相关的issue / No related requests
+        - label: 已确认最新版本尚未提供该功能 / Confirmed this feature does not exist yet
           required: true
-        - label: 最新[测试版](https://github.com/gedoor/legado/releases/beta)没有此功能 / Latest beta app does not this feature
-          required: true
-
   - type: textarea
+    id: motivation
     attributes:
-      label: 功能描述 / Features
-      placeholder: 请清晰的、详细的描述你想要的功能
+      label: 使用场景 / Motivation
+      placeholder: 描述你希望解决的问题或使用场景
     validations:
       required: true
   - type: textarea
+    id: proposal
     attributes:
-      label: 期望实现方式 / How to implement
-      placeholder: 阅读应该如何实现该功能
+      label: 期望方案 / Proposed Solution
+      placeholder: 描述你期望的交互或实现方式
     validations:
       required: true
-  - type: input
-    attributes:
-      label: 阅读版本 / Legado version
-      placeholder: "3.22.110823"
-    validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: 附加信息 / Additions
-      placeholder: 其他的与功能相关的附加信息
-  - type: textarea
-    attributes:
-      label: 效果演示 / Demo
-      placeholder: 可以手绘一些草图，或者提供可借鉴的图片

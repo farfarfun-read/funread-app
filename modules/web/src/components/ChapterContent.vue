@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { isLegadoUrl } from '@/utils/utils'
+import { isFunReadUrl } from '@/utils/utils'
 import API from '@api'
 import jump from '@/plugins/jump'
 import type { webReadConfig } from '@/web'
@@ -41,7 +41,7 @@ const imgPattern = /<img[^>]*src=['"]([^'"]*(?:['"][^>]+\})?)['"][^>]*>/g
 
 const replaceImage = (content: string) => {
   return content.replace(imgPattern, (match, src) => {
-    if (isLegadoUrl(src)) {
+    if (isFunReadUrl(src)) {
       const proxySrc = API.getProxyImageUrl(
         bookUrl.value,
         src,
@@ -56,7 +56,7 @@ const replaceImage = (content: string) => {
 const getImageSrc = (content: string) => {
   const imgPattern = /<img[^>]*src=['"]([^'"]*(?:['"][^>]+\})?)['"][^>]*>/
   const src = content.match(imgPattern)![1] //reg tested in template
-  if (isLegadoUrl(src))
+  if (isFunReadUrl(src))
     return API.getProxyImageUrl(
       bookUrl.value,
       src,

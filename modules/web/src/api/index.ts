@@ -1,9 +1,9 @@
 import type { AxiosResponse } from 'axios'
-import type { LeagdoApiResponse } from './api'
+import type { FunReadApiResponse } from './api'
 import API, {
   setWebsocketOnError,
   setApiEntryPoint,
-  legado_http_entry_point,
+  funread_http_entry_point,
   setWebsocketOnMessage,
 } from './api'
 import ajax from './axios'
@@ -16,41 +16,41 @@ import store, { useConnectionStore } from '@/store'
 createApp(App).use(store)
 const connectionStore = useConnectionStore()
 
-const LeagdoApiResponseKeys: string[] = Array.of('isSuccess', 'errorMsg')
+const FunReadApiResponseKeys: string[] = Array.of('isSuccess', 'errorMsg')
 
 const notification = ElMessage
-/** Axios.Interceptor: check if resp is LeagaoLeagdoApiResponse*/
+/** Axios.Interceptor: check if resp is FunReadApiResponse*/
 const responseCheckInterceptor = (resp: AxiosResponse) => {
-  let isLeagdoApiResponse = true
+  let isFunReadApiResponse = true
   try {
     const data = resp.data
 
-    for (const key of LeagdoApiResponseKeys) {
+    for (const key of FunReadApiResponseKeys) {
       if (!(key in data)) {
-        isLeagdoApiResponse = false
-        LeagdoApiResponseKeys.length = 0
+        isFunReadApiResponse = false
+        FunReadApiResponseKeys.length = 0
       }
     }
-    if ((data as LeagdoApiResponse<unknown>).isSuccess === true) {
+    if ((data as FunReadApiResponse<unknown>).isSuccess === true) {
       if (!('data' in data)) {
-        isLeagdoApiResponse = false
+        isFunReadApiResponse = false
       }
     }
   } catch {
-    isLeagdoApiResponse = false
+    isFunReadApiResponse = false
   }
-  if (isLeagdoApiResponse === false) {
+  if (isFunReadApiResponse === false) {
     notification.warning({ message: '后端返回内容格式错误', grouping: true })
     throw new Error()
   }
   connectionStore.setConnectType('primary')
-  connectionStore.setConnectStatus('已连接 ' + legado_http_entry_point)
+  connectionStore.setConnectStatus('已连接 ' + funread_http_entry_point)
   return resp
 }
 
 const axiosErrorInterceptor = (err: unknown) => {
   notification.error({
-    message: '后端连接失败，请检查阅读WEB服务或者设置其它可用链接',
+    message: '后端连接失败，请检查趣读 Web 服务或者设置其它可用链接',
     grouping: true,
   })
   connectionStore.setConnectType('danger')
@@ -63,13 +63,13 @@ ajax.interceptors.response.use(responseCheckInterceptor, axiosErrorInterceptor)
 setWebsocketOnError(axiosErrorInterceptor)
 setWebsocketOnMessage(() => {
   connectionStore.setConnectType('primary')
-  connectionStore.setConnectStatus('已连接 ' + legado_http_entry_point)
+  connectionStore.setConnectStatus('已连接 ' + funread_http_entry_point)
 })
 /**
- * 按照阅读的默认规则 解析阅读HTTP WebSocket API入口地址
- * @returns [http_url, webSocekt_url]
+ * 按照趣读的默认规则 解析 HTTP/WebSocket API 入口地址
+ * @returns [http_url, webSocket_url]
  */
-export const parseLeagdoHttpUrlWithDefault = (
+export const parseFunReadHttpUrlWithDefault = (
   http_url: string | URL,
 ): [string, string] => {
   let url = new URL(location.origin) //默认当前网址的origin部分
@@ -78,24 +78,24 @@ export const parseLeagdoHttpUrlWithDefault = (
   }
   const { protocol, port } = url
   // websocket服务端口 为http服务端口 + 1
-  let legado_webSocket_port
+  let funread_webSocket_port
   if (port !== '') {
-    legado_webSocket_port = String(Number(port) + 1)
+    funread_webSocket_port = String(Number(port) + 1)
   } else {
-    legado_webSocket_port = protocol.startsWith('https:') ? '444' : '81'
+    funread_webSocket_port = protocol.startsWith('https:') ? '444' : '81'
   }
   // websocket协议是否为加密版本
-  const legado_webSocket_protocol = protocol.startsWith('https:')
+  const funread_webSocket_protocol = protocol.startsWith('https:')
     ? 'wss://'
     : 'ws://'
 
   const http_entry_point = url.toString()
 
-  url.protocol = legado_webSocket_protocol
-  url.port = legado_webSocket_port
+  url.protocol = funread_webSocket_protocol
+  url.port = funread_webSocket_port
   const webSocket_entry_point = url.toString()
 
-  console.info('legado_api_config:')
+  console.info('funread_api_config:')
   console.table({
     'http API入口': http_entry_point,
     'webSocket API入口': webSocket_entry_point,
@@ -103,10 +103,8 @@ export const parseLeagdoHttpUrlWithDefault = (
   return [http_entry_point, webSocket_entry_point]
 }
 
-//export const useLeagdoRemoteUrlDialog = () => { }
-
 setApiEntryPoint(
-  ...parseLeagdoHttpUrlWithDefault(ajax.defaults.baseURL as string),
+  ...parseFunReadHttpUrlWithDefault(ajax.defaults.baseURL as string),
 )
 
 export default API

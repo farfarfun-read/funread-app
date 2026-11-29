@@ -2,8 +2,8 @@
   <div :class="{ 'index-wrapper': true, night: isNight, day: !isNight }">
     <div class="navigation-wrapper">
       <div class="navigation-title-wrapper">
-        <div class="navigation-title">阅读</div>
-        <div class="navigation-sub-title">清风不识字，何故乱翻书</div>
+        <div class="navigation-title">趣读</div>
+        <div class="navigation-sub-title">书香随行 · FunRead</div>
       </div>
       <div class="search-wrapper">
         <el-input
@@ -50,7 +50,7 @@
               size="large"
               class="setting-connect"
               :class="{ 'no-point': newConnect }"
-              @click="setLegadoRetmoteUrl"
+              @click="setFunReadRemoteUrl"
             >
               {{ connectStatus }}
             </el-tag>
@@ -59,7 +59,7 @@
       </div>
       <div class="bottom-icons">
         <a
-          href="https://github.com/gedoor/legado_web_bookshelf"
+          href="https://github.com/farfarfun-read/funread-app"
           target="_blank"
         >
           <div class="bottom-icon">
@@ -87,8 +87,8 @@ import { useLoading } from '@/hooks/loading'
 import { Search as SearchIcon } from '@element-plus/icons-vue'
 import { baseURL_localStorage_key } from '@/api/axios'
 import API, {
-  legado_http_entry_point,
-  parseLeagdoHttpUrlWithDefault,
+  funread_http_entry_point,
+  parseFunReadHttpUrlWithDefault,
   setApiEntryPoint,
 } from '@api'
 import { validatorHttpUrl } from '@/utils/utils'
@@ -178,14 +178,14 @@ const searchBook = () => {
 const connectionStore = useConnectionStore()
 const { connectStatus, connectType, newConnect } = storeToRefs(connectionStore)
 
-const setLegadoRetmoteUrl = () => {
+const setFunReadRemoteUrl = () => {
   ElMessageBox.prompt(
     '请输入 后端地址 ( 如：http://127.0.0.1:9527 或者通过内网穿透的地址)',
     '提示',
     {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      inputPlaceholder: legado_http_entry_point,
+      inputPlaceholder: funread_http_entry_point,
       inputValidator: value => validatorHttpUrl(value),
       inputErrorMessage: '输入的格式不对',
       beforeClose: (action, instance, done) => {
@@ -201,7 +201,7 @@ const setLegadoRetmoteUrl = () => {
               applyReadConfig(config)
               instance.confirmButtonLoading = false
               store.clearSearchBooks()
-              setApiEntryPoint(...parseLeagdoHttpUrlWithDefault(url))
+              setApiEntryPoint(...parseFunReadHttpUrlWithDefault(url))
               if (url === location.origin) {
                 localStorage.removeItem(baseURL_localStorage_key)
               } else {

@@ -280,7 +280,7 @@ const bindHotKeys = () => {
   })
 }
 const saveHotkeysConfig = (config: string[][]) => {
-  localStorage.setItem('legado_web_hotkeys', JSON.stringify(config))
+  localStorage.setItem('funread_web_hotkeys', JSON.stringify(config))
 }
 
 /**
@@ -289,7 +289,7 @@ const saveHotkeysConfig = (config: string[][]) => {
  */
 function readHotkeysConfig() {
   try {
-    const localStorageConfig = localStorage.getItem('legado_web_hotkeys')
+    const localStorageConfig = localStorage.getItem('funread_web_hotkeys')
     if (localStorageConfig === null) return false
     const config = JSON.parse(localStorageConfig)
     if (!Array.isArray(config) || config.length == 0) return false
@@ -297,7 +297,7 @@ function readHotkeysConfig() {
     return true
   } catch {
     ElMessage({ message: '快捷键配置错误', type: 'error' })
-    localStorage.removeItem('legado_web_hotkeys')
+    localStorage.removeItem('funread_web_hotkeys')
   }
   return false
 }

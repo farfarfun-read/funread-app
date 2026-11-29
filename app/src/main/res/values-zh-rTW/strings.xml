@@ -1,8 +1,8 @@
 <resources>
     <!--App-->
-    <string name="app_name">閱讀</string>
-    <string name="app_name_a">閱讀·A</string>
-    <string name="receiving_shared_label">閱讀·搜尋</string>
+    <string name="app_name">趣讀</string>
+    <string name="app_name_a">趣讀·A</string>
+    <string name="receiving_shared_label">趣讀·搜尋</string>
     <string name="tip_perm_request_storage">閱讀需要存取記憶卡權限，請前往「設定」—「應用程式權限」—打開所需權限</string>
 
     <!--Other-->
@@ -10,7 +10,7 @@
     <string name="menu_restore">復原</string>
     <string name="menu_import_old">匯入閱讀資料</string>
     <string name="webdav_cache_backup">離線快取書籍備份</string>
-    <string name="webdav_cache_backup_s">匯出本機同時備份到legado資料夾下exports目錄</string>
+    <string name="webdav_cache_backup_s">匯出本機同時備份到funread資料夾下exports目錄</string>
     <string name="backup_path">備份路徑</string>
     <string name="select_backup_path">請選擇備份路徑</string>
     <string name="menu_import_old_version">匯入舊版資料</string>
@@ -91,12 +91,9 @@
     <string name="offline_cache_t">離線快取</string>
     <string name="offline_cache_s">快取選擇的章節到本機</string>
     <string name="change_origin">換源</string>
-    <string name="about_description">
-        \u3000\u3000這是一款使用Kotlin全新開發的開源的閱讀軟體，歡迎您的加入。
-    </string>
-    <string name="app_share_description">
-        閱讀3.0下載網址：\nhttps://github.com/gedoor/legado/releases
-    </string>
+    <string name="about_description">farfarfun 出品的開源 Android 閱讀器，支援自訂書源、本機多格式電子書、RSS 訂閱、朗讀聽書與 Web 端協作閱讀。</string>
+    <string name="app_share_description">趣讀（FunRead）下載地址：
+https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="version_name">Version %s</string>
     <string name="pt_background_verification">後臺校驗書源</string>
     <string name="ps_background_verification">打開後可以在校驗書源時自由操作</string>
@@ -114,7 +111,8 @@
     <string name="ok">確認</string>
     <string name="cancel">取消</string>
     <string name="backup_confirmation">確認備份嗎？</string>
-    <string name="backup_message">新備份會取代原有備份。\n備份資料夾YueDu</string>
+    <string name="backup_message">新備份會覆蓋原有備份。
+備份資料夾 FunRead</string>
     <string name="restore_confirmation">確認復原嗎？</string>
     <string name="restore_message">復原書架會覆蓋現有書架。</string>
     <string name="backup_success">備份成功</string>
@@ -695,11 +693,11 @@
     <string name="contact">聯繫我們</string>
     <string name="license">開源許可</string>
     <string name="other">其它</string>
-    <string name="official_account">legado-top</string>
+    <string name="official_account">FunRead</string>
     <string name="follow_official_account">關注公眾號</string>
     <string name="wechat">微信</string>
     <string name="thanks">您的支援是我更新的動力</string>
-    <string name="about_official_account">公眾號[开源阅读]</string>
+    <string name="about_official_account">FunRead</string>
     <string name="source_auto_changing">正在自動換源</string>
     <string name="click_to_apply">點擊加入</string>
     <string name="middle">中</string>
@@ -739,7 +737,7 @@
     <string name="starting_download">正在啟動下載</string>
     <string name="already_in_download">該書已在下載列表</string>
     <string name="click_to_open">點擊打開</string>
-    <string name="follow_public_account_summary">關注[legado-top]點擊廣告支持我</string>
+    <string name="follow_public_account_summary">FunRead 開源專案</string>
     <string name="weChat_appreciation_code">微信讚賞碼</string>
     <string name="alipay">支付寶</string>
     <string name="alipay_red_envelope_search_code">支付寶紅包搜尋碼</string>
@@ -747,7 +745,7 @@
     <string name="alipay_red_envelope_qr_code">支付寶紅包二維碼</string>
     <string name="alipay_payment_qr_code">支付寶收款二維碼</string>
     <string name="qq_collection_qr_code">QQ收款二維碼</string>
-    <string name="contributors_summary">gedoor、Invinciblelee、Xwite等，詳情請在github中查看</string>
+    <string name="contributors_summary">詳情請在 GitHub 中查看</string>
     <string name="clear_cache_summary">清除已下載書籍和字體快取</string>
     <string name="default_cover">預設封面</string>
     <string name="restore_ignore">復原忽略列表</string>
@@ -770,7 +768,7 @@
     <string name="language">語言</string>
     <string name="import_rss_source">匯入訂閱源</string>
     <string name="donate_summary">您的支援是我更新的動力</string>
-    <string name="about_summary">公眾號[开源阅读软件]</string>
+    <string name="about_summary">趣讀（FunRead）· 書香隨行</string>
     <string name="read_record">閱讀記錄</string>
     <string name="del_read_record">刪除閲讀記錄</string>
     <string name="read_record_summary">閱讀時間記錄</string>

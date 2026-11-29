@@ -1,8 +1,8 @@
-# legado_web_editor
+# funread-web-editor
 
 ## 🚧开发注意
 
-如果你想要调试项目 请修改文件`.env.development`里`VITE_API`为阅读web服务ip
+如果你想要调试项目，请修改文件 `.env.development` 里 `VITE_API` 为 FunRead Web 服务地址。
 
 ## 路由
 

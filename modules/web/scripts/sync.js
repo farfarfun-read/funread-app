@@ -2,33 +2,33 @@ import { URL } from "node:url";
 import fs from "node:fs";
 import process from "node:process";
 
-if (!process.env.GITHUB_ENV) {
-  console.log("非Github WorkFlows环境，取消文件复制");
+if (!process.env.GITHUB_ENV && !process.env.SYNC_ASSETS) {
+  console.log("非 CI 或 SYNC_ASSETS 环境，取消文件复制");
   process.exit();
 }
-const LEGADO_ASSETS_WEB_VUE_DIR = new URL(
+const FUNREAD_ASSETS_WEB_VUE_DIR = new URL(
   "../../../app/src/main/assets/web/vue",
   import.meta.url,
 );
 const VUE_DIST_DIR = new URL("../dist", import.meta.url);
 
-console.log("> delete", LEGADO_ASSETS_WEB_VUE_DIR.pathname);
+console.log("> delete", FUNREAD_ASSETS_WEB_VUE_DIR.pathname);
 // 删除
 fs.rm(
-  LEGADO_ASSETS_WEB_VUE_DIR,
+  FUNREAD_ASSETS_WEB_VUE_DIR,
   {
     force: true,
     recursive: true,
   },
   (error) => {
     if (error) console.log(error);
-    console.log("> mkdir", LEGADO_ASSETS_WEB_VUE_DIR.pathname);
-    fs.mkdir(LEGADO_ASSETS_WEB_VUE_DIR, (error) => {
+    console.log("> mkdir", FUNREAD_ASSETS_WEB_VUE_DIR.pathname);
+    fs.mkdir(FUNREAD_ASSETS_WEB_VUE_DIR, (error) => {
       if (error) return console.error(error);
       console.log("> cp dist files");
       fs.cp(
         VUE_DIST_DIR,
-        LEGADO_ASSETS_WEB_VUE_DIR,
+        FUNREAD_ASSETS_WEB_VUE_DIR,
         {
           recursive: true,
         },

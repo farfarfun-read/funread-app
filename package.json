@@ -1,5 +1,5 @@
 {
-  "name": "legado",
+  "name": "funread-app",
   "version": "1.0.0",
   "devDependencies": {
     "cz-conventional-changelog": "^3.1.0"
@@ -9,20 +9,20 @@
       "path": "./node_modules/cz-conventional-changelog"
     }
   },
-  "description": "[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)",
+  "description": "FunRead Android Reader",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gedoor/legado.git"
+    "url": "git+https://github.com/farfarfun-read/funread-app.git"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0",
   "bugs": {
-    "url": "https://github.com/gedoor/legado/issues"
+    "url": "https://github.com/farfarfun-read/funread-app/issues"
   },
-  "homepage": "https://github.com/gedoor/legado#readme"
+  "homepage": "https://github.com/farfarfun-read/funread-app#readme"
 }
