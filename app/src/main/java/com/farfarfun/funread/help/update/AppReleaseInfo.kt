@@ -20,6 +20,31 @@ data class AppReleaseInfo(
         .getOrNull(2)
         ?.takeIf { it.isNotBlank() }
         ?: tagName.removePrefix("v").removePrefix("V")
+
+    val abi: String? = KNOWN_ABIS.firstOrNull { name.contains(it, ignoreCase = true) }
+
+    companion object {
+        private val KNOWN_ABIS = listOf(
+            "arm64-v8a",
+            "armeabi-v7a",
+            "x86_64",
+            "x86",
+            "universal"
+        )
+    }
+}
+
+fun selectBestReleaseForAbis(
+    releases: List<AppReleaseInfo>,
+    supportedAbis: List<String>
+): AppReleaseInfo? {
+    if (releases.isEmpty()) return null
+    for (abi in supportedAbis) {
+        releases.firstOrNull { it.abi.equals(abi, ignoreCase = true) }?.let { return it }
+    }
+    return releases.firstOrNull { it.abi.equals("universal", ignoreCase = true) }
+        ?: releases.firstOrNull { it.abi == null }
+        ?: releases.firstOrNull()
 }
 
 fun compareVersionNames(a: String, b: String): Int {

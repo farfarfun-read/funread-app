@@ -5,6 +5,7 @@ import com.farfarfun.funread.help.update.AppVariant
 import com.farfarfun.funread.help.update.Asset
 import com.farfarfun.funread.help.update.GithubRelease
 import com.farfarfun.funread.help.update.compareVersionNames
+import com.farfarfun.funread.help.update.selectBestReleaseForAbis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,5 +79,31 @@ class VersionCompareTest {
         assertEquals("1.1.0", parsed[0].versionName)
         assertEquals("", parsed[0].note)
         assertEquals(AppVariant.OFFICIAL, parsed[0].appVariant)
+    }
+
+    @Test
+    fun selectBestReleaseForAbis_prefersDeviceAbiThenUniversal() {
+        val v8 = AppReleaseInfo(
+            AppVariant.OFFICIAL, 1L, "", "funread_app_1.2.0_arm64-v8a.apk",
+            "https://example.com/v8.apk", "u1", "v1.2.0"
+        )
+        val v7 = AppReleaseInfo(
+            AppVariant.OFFICIAL, 1L, "", "funread_app_1.2.0_armeabi-v7a.apk",
+            "https://example.com/v7.apk", "u2", "v1.2.0"
+        )
+        val universal = AppReleaseInfo(
+            AppVariant.OFFICIAL, 1L, "", "funread_app_1.2.0_universal.apk",
+            "https://example.com/u.apk", "u3", "v1.2.0"
+        )
+        val all = listOf(universal, v7, v8)
+
+        assertEquals("1.2.0", v8.versionName)
+        assertEquals("arm64-v8a", v8.abi)
+        assertEquals("armeabi-v7a", v7.abi)
+        assertEquals("universal", universal.abi)
+
+        assertEquals(v8, selectBestReleaseForAbis(all, listOf("arm64-v8a", "armeabi-v7a")))
+        assertEquals(v7, selectBestReleaseForAbis(all, listOf("armeabi-v7a")))
+        assertEquals(universal, selectBestReleaseForAbis(all, listOf("x86_64", "x86")))
     }
 }

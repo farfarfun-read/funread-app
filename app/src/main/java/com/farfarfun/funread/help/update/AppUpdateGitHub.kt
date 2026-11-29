@@ -1,5 +1,6 @@
 package com.farfarfun.funread.help.update
 
+import android.os.Build
 import androidx.annotation.Keep
 import com.farfarfun.funread.constant.AppConst
 import com.farfarfun.funread.exception.NoStackTraceException
@@ -43,9 +44,12 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
         scope: CoroutineScope,
     ): Coroutine<AppUpdate.UpdateInfo> {
         return Coroutine.async(scope) {
-            getLatestRelease()
-                .filter { it.appVariant == checkVariant }
-                .firstOrNull { compareVersionNames(it.versionName, AppConst.appInfo.versionName) > 0 }
+            val candidates = getLatestRelease()
+                .filter {
+                    it.appVariant == checkVariant &&
+                        compareVersionNames(it.versionName, AppConst.appInfo.versionName) > 0
+                }
+            selectBestReleaseForAbis(candidates, Build.SUPPORTED_ABIS.toList())
                 ?.let {
                     return@async AppUpdate.UpdateInfo(
                         it.versionName,
