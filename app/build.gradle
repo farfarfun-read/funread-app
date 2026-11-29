@@ -12,7 +12,9 @@ static def releaseTime() {
 }
 
 def name = "funread"
-def version = "1." + releaseTime()
+def version = project.hasProperty("VERSION_NAME")
+        ? project.property("VERSION_NAME").toString().replaceFirst(/^[vV]/, "")
+        : "1." + releaseTime()
 def gitCommits = Integer.parseInt('git rev-list HEAD --count'.execute().text.trim())
 
 android {
@@ -45,20 +47,9 @@ android {
         versionCode 10000 + gitCommits
         versionName version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        project.ext.set("archivesBaseName", name + "_" + version)
 
         buildConfigField "String", "Cronet_Version", "\"$CronetVersion\""
         buildConfigField "String", "Cronet_Main_Version", "\"$CronetMainVersion\""
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += [
-                        "room.incremental"     : "true",
-                        "room.expandProjection": "true",
-                        "room.schemaLocation"  : "$projectDir/schemas".toString()
-                ]
-            }
-        }
     }
     buildFeatures {
         buildConfig = true

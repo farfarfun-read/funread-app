@@ -108,7 +108,7 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="ps_auto_download">Tự động tải các chương mới nhất khi cập nhật sách</string>
     <string name="backup_restore">Sao lưu và khôi phục</string>
     <string name="web_dav_set">Cài đặt WebDav</string>
-    <string name="web_dav_set_import_old">Cài đặt WebDav/Nhập dữ liệu cũ</string>
+    <string name="web_dav_set_import_old">WebDAV &amp; local backup/restore</string>
     <string name="backup">Sao lưu</string>
     <string name="restore">Khôi phục</string>
     <string name="backup_permission">Sao lưu cần quyền truy cập bộ nhớ</string>
@@ -697,11 +697,8 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="contact">Liên hệ</string>
     <string name="license">Giấy phép</string>
     <string name="other">Khác</string>
-    <string name="official_account">FunRead</string>
-    <string name="follow_official_account">Theo dõi tài khoản WeChat chính thức</string>
     <string name="wechat">WeChat</string>
     <string name="thanks">Sự ủng hộ của bạn là động lực để tôi cập nhật</string>
-    <string name="about_official_account">FunRead</string>
     <string name="source_auto_changing">Đang đổi nguồn</string>
     <string name="click_to_apply">Chạm để tham gia</string>
     <string name="middle">Giữa</string>
@@ -741,7 +738,6 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="starting_download">Bắt đầu tải xuống</string>
     <string name="already_in_download">Sách này đã có trong danh sách tải xuống</string>
     <string name="click_to_open">Nhấn để mở</string>
-    <string name="follow_public_account_summary">FunRead open-source project</string>
     <string name="weChat_appreciation_code">Mã boa WeChat</string>
     <string name="alipay">AliPay</string>
     <string name="alipay_red_envelope_search_code">Mã tìm kiếm bao lì xì AliPay</string>

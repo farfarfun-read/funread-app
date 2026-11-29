@@ -75,6 +75,9 @@ val WindowManager.windowSize: DisplayMetrics
 
 @Suppress("DEPRECATION")
 fun Activity.fullScreen() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        window.isNavigationBarContrastEnforced = false
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.setDecorFitsSystemWindows(true)
     }

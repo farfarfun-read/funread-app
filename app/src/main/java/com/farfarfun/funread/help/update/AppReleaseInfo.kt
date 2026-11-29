@@ -11,9 +11,34 @@ data class AppReleaseInfo(
     val note: String,
     val name: String,
     val downloadUrl: String,
-    val assetUrl: String
+    val assetUrl: String,
+    val tagName: String = ""
 ) {
-    val versionName: String = name.removeSuffix(".apk").split("_").getOrNull(2) ?: ""
+    val versionName: String = name
+        .removeSuffix(".apk")
+        .split("_")
+        .getOrNull(2)
+        ?.takeIf { it.isNotBlank() }
+        ?: tagName.removePrefix("v").removePrefix("V")
+}
+
+fun compareVersionNames(a: String, b: String): Int {
+    val partsA = a.trim().removePrefix("v").removePrefix("V").split(".", "-", "_")
+    val partsB = b.trim().removePrefix("v").removePrefix("V").split(".", "-", "_")
+    val maxLen = maxOf(partsA.size, partsB.size)
+    for (i in 0 until maxLen) {
+        val segA = partsA.getOrElse(i) { "0" }
+        val segB = partsB.getOrElse(i) { "0" }
+        val numA = segA.toLongOrNull()
+        val numB = segB.toLongOrNull()
+        val cmp = if (numA != null && numB != null) {
+            numA.compareTo(numB)
+        } else {
+            segA.compareTo(segB)
+        }
+        if (cmp != 0) return cmp
+    }
+    return 0
 }
 
 enum class AppVariant {
@@ -32,6 +57,8 @@ enum class AppVariant {
 data class GithubRelease(
     val assets: List<Asset>?,
     val body: String?,
+    @SerializedName("tag_name")
+    val tagName: String? = null,
     @SerializedName("prerelease")
     val isPreRelease: Boolean,
 ) {
@@ -39,7 +66,7 @@ data class GithubRelease(
         assets ?: throw NoStackTraceException("获取新版本出错")
         return assets
             .filter { it.isValid }
-            .map { it.assetToAppReleaseInfo(isPreRelease, body.orEmpty()) }
+            .map { it.assetToAppReleaseInfo(isPreRelease, body.orEmpty(), tagName.orEmpty()) }
     }
 }
 
@@ -61,7 +88,11 @@ data class Asset(
     val isValid: Boolean
         get() = (contentType == "application/vnd.android.package-archive") && (state == "uploaded")
 
-    fun assetToAppReleaseInfo(preRelease: Boolean, note: String): AppReleaseInfo {
+    fun assetToAppReleaseInfo(
+        preRelease: Boolean,
+        note: String,
+        tagName: String = ""
+    ): AppReleaseInfo {
         val instant = Instant.parse(createdAt)
         val timestamp: Long = instant.toEpochMilli()
 
@@ -71,6 +102,6 @@ data class Asset(
             else -> AppVariant.OFFICIAL
         }
 
-        return AppReleaseInfo(appVariant, timestamp, note, name, apkUrl, url)
+        return AppReleaseInfo(appVariant, timestamp, note, name, apkUrl, url, tagName)
     }
 }

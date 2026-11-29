@@ -24,7 +24,6 @@ import com.farfarfun.funread.help.config.LocalConfig
 import com.farfarfun.funread.help.coroutine.Coroutine
 import com.farfarfun.funread.help.storage.Backup
 import com.farfarfun.funread.help.storage.BackupConfig
-import com.farfarfun.funread.help.storage.ImportOldData
 import com.farfarfun.funread.help.storage.Restore
 import com.farfarfun.funread.lib.dialogs.alert
 import com.farfarfun.funread.lib.dialogs.selector
@@ -98,11 +97,6 @@ class BackupConfigFragment : PreferenceFragment(),
             waitDialog.setOnCancelListener {
                 task.cancel()
             }
-        }
-    }
-    private val restoreOld = registerForActivityResult(HandleFileContract()) {
-        it.uri?.let { uri ->
-            ImportOldData.importUri(appCtx, uri)
         }
     }
 
@@ -235,7 +229,6 @@ class BackupConfigFragment : PreferenceFragment(),
             PreferKey.restoreIgnore -> backupIgnore()
             "web_dav_backup" -> backup()
             "web_dav_restore" -> restore()
-            "import_old" -> restoreOld.launch()
         }
         return super.onPreferenceTreeClick(preference)
     }

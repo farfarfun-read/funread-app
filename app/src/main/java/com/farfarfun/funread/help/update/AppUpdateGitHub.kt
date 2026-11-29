@@ -17,19 +17,10 @@ import kotlinx.coroutines.CoroutineScope
 object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
 
     private val checkVariant: AppVariant
-        get() = when (AppConfig.updateToVariant) {
-            "official_version" -> AppVariant.OFFICIAL
-            "beta_release_version" -> AppVariant.BETA_RELEASE
-            "beta_releaseA_version" -> AppVariant.BETA_RELEASEA
-            else -> AppConst.appInfo.appVariant
-        }
+        get() = AppVariant.OFFICIAL
 
     private suspend fun getLatestRelease(): List<AppReleaseInfo> {
-        val lastReleaseUrl = if (checkVariant.isBeta()) {
-            "https://api.github.com/repos/farfarfun-read/funread-app/releases/tags/beta"
-        } else {
-            "https://api.github.com/repos/farfarfun-read/funread-app/releases/latest"
-        }
+        val lastReleaseUrl = "https://api.github.com/repos/farfarfun-read/funread-app/releases/latest"
         val res = okHttpClient.newCallResponse {
             url(lastReleaseUrl)
         }
@@ -54,7 +45,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
         return Coroutine.async(scope) {
             getLatestRelease()
                 .filter { it.appVariant == checkVariant }
-                .firstOrNull { it.versionName > AppConst.appInfo.versionName }
+                .firstOrNull { compareVersionNames(it.versionName, AppConst.appInfo.versionName) > 0 }
                 ?.let {
                     return@async AppUpdate.UpdateInfo(
                         it.versionName,

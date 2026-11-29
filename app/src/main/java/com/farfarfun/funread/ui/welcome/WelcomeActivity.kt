@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import androidx.core.view.postDelayed
+import androidx.lifecycle.lifecycleScope
 import com.farfarfun.funread.base.BaseActivity
 import com.farfarfun.funread.constant.PreferKey
 import com.farfarfun.funread.constant.Theme
@@ -24,6 +25,9 @@ import com.farfarfun.funread.utils.startActivity
 import com.farfarfun.funread.utils.viewbindingdelegate.viewBinding
 import com.farfarfun.funread.utils.visible
 import com.farfarfun.funread.utils.windowSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
 
@@ -77,18 +81,22 @@ open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
     }
 
     private fun startMainActivity() {
-        startActivity<MainActivity>()
-        if (getPrefBoolean(PreferKey.defaultToRead) && appDb.bookDao.lastReadBook != null) {
-            startActivity<ReadBookActivity>()
+        lifecycleScope.launch {
+            val openLastRead = if (getPrefBoolean(PreferKey.defaultToRead)) {
+                withContext(Dispatchers.IO) {
+                    appDb.bookDao.lastReadBook != null
+                }
+            } else {
+                false
+            }
+            startActivity<MainActivity>()
+            if (openLastRead) {
+                startActivity<ReadBookActivity>()
+            }
+            finish()
         }
-        finish()
     }
 
 }
 
 class Launcher1 : WelcomeActivity()
-class Launcher2 : WelcomeActivity()
-class Launcher3 : WelcomeActivity()
-class Launcher4 : WelcomeActivity()
-class Launcher5 : WelcomeActivity()
-class Launcher6 : WelcomeActivity()

@@ -61,6 +61,8 @@ val appDb by lazy {
     Room.databaseBuilder(appCtx, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
         .fallbackToDestructiveMigrationFrom(false, 1, 2, 3, 4, 5, 6, 7, 8, 9)
         .addMigrations(*DatabaseMigrations.migrations)
+        // Legacy callers still access Room synchronously on the UI thread; keep enabled
+        // while migrating hot paths to Dispatchers.IO with StrictMode logging in debug builds.
         .allowMainThreadQueries()
         .addCallback(AppDatabase.dbCallback)
         .build()

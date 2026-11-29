@@ -90,7 +90,9 @@ POST http://127.0.0.1:1234/saveBookProgress                 Body = BookProgress 
 
 实现位于 [ReaderProvider.kt](app/src/main/java/com/farfarfun/funread/api/ReaderProvider.kt)。
 
-- `providerHost` 为 `<applicationId>.readerProvider`，正式版为 `com.farfarfun.funread.readerProvider`。
+> 出于安全考虑，正式版默认设置 `android:exported="false"`，禁止外部第三方应用未经授权读写书架与书源数据。跨端或外部工具集成请使用上面的 Web 服务（HTTP / WebSocket API）。
+
+- `providerHost` 为 `com.farfarfun.funread.readerProvider`。
 - 写入操作通过 `ContentValues` 传入 `Key = "json"`；查询操作通过 `Cursor.getString(0)` 取出返回 JSON。
 
 ```text

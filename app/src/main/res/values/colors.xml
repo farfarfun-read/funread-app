@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">@color/md_light_blue_600</color>
-    <color name="primaryDark">@color/md_light_blue_700</color>
-    <color name="accent">@color/md_pink_800</color>
+    <color name="funread_primary">#2435C8</color>
+    <color name="funread_primary_dark">#172089</color>
+    <color name="funread_accent">#105FFA</color>
+    <color name="funread_primary_night">#1E2640</color>
+    <color name="funread_accent_night">#5E8BFF</color>
+    <color name="primary">@color/funread_primary</color>
+    <color name="primaryDark">@color/funread_primary_dark</color>
+    <color name="accent">@color/funread_accent</color>
 
     <color name="disabled">@color/md_light_disabled</color>
 

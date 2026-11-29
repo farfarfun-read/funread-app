@@ -103,7 +103,7 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="ps_auto_download">更新書籍時自動下載最新章節</string>
     <string name="backup_restore">備份與復原</string>
     <string name="web_dav_set">WebDav設定</string>
-    <string name="web_dav_set_import_old">WebDav設定/匯入舊版本資料</string>
+    <string name="web_dav_set_import_old">WebDAV 與本機備份還原</string>
     <string name="backup">備份</string>
     <string name="restore">復原</string>
     <string name="backup_permission">備份請給予儲存權限</string>
@@ -693,11 +693,8 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="contact">聯繫我們</string>
     <string name="license">開源許可</string>
     <string name="other">其它</string>
-    <string name="official_account">FunRead</string>
-    <string name="follow_official_account">關注公眾號</string>
     <string name="wechat">微信</string>
     <string name="thanks">您的支援是我更新的動力</string>
-    <string name="about_official_account">FunRead</string>
     <string name="source_auto_changing">正在自動換源</string>
     <string name="click_to_apply">點擊加入</string>
     <string name="middle">中</string>
@@ -737,7 +734,6 @@ https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="starting_download">正在啟動下載</string>
     <string name="already_in_download">該書已在下載列表</string>
     <string name="click_to_open">點擊打開</string>
-    <string name="follow_public_account_summary">FunRead 開源專案</string>
     <string name="weChat_appreciation_code">微信讚賞碼</string>
     <string name="alipay">支付寶</string>
     <string name="alipay_red_envelope_search_code">支付寶紅包搜尋碼</string>
