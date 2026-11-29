@@ -114,8 +114,17 @@ class ImportRssSourceViewModel(app: Application) : BaseViewModel(app) {
         }
     }
 
+    private fun unwrapDeepLink(text: String): String {
+        val trimmed = text.trim()
+        val uri = runCatching { trimmed.toUri() }.getOrNull() ?: return trimmed
+        return when (uri.scheme?.lowercase()) {
+            "funread", "legado", "yuedu" -> uri.getQueryParameter("src")?.trim().takeUnless { it.isNullOrEmpty() } ?: trimmed
+            else -> trimmed
+        }
+    }
+
     private suspend fun importSourceAwait(text: String) {
-        val mText = text.trim()
+        val mText = unwrapDeepLink(text)
         when {
             mText.isJsonObject() -> kotlin.runCatching {
                 val json = JsonPath.parse(mText)

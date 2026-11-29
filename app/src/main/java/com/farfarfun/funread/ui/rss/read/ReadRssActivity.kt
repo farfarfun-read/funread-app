@@ -502,7 +502,7 @@ class ReadRssActivity : VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>
                     return false
                 }
 
-                "funread" -> {
+                "funread", "legado", "yuedu" -> {
                     startActivity<OnLineImportActivity> {
                         data = url
                     }

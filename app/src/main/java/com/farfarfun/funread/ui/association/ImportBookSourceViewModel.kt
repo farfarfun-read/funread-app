@@ -128,9 +128,18 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
         }
     }
 
+    private fun unwrapDeepLink(text: String): String {
+        val trimmed = text.trim()
+        val uri = runCatching { Uri.parse(trimmed) }.getOrNull() ?: return trimmed
+        return when (uri.scheme?.lowercase()) {
+            "funread", "legado", "yuedu" -> uri.getQueryParameter("src")?.trim().takeUnless { it.isNullOrEmpty() } ?: trimmed
+            else -> trimmed
+        }
+    }
+
     fun importSource(text: String) {
         execute {
-            val mText = text.trim()
+            val mText = unwrapDeepLink(text)
             when {
                 mText.isJsonObject() -> {
                     kotlin.runCatching {
