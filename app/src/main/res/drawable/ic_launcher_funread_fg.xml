@@ -20,8 +20,8 @@
                     android:endX="843"
                     android:endY="205"
                     android:type="linear">
-                    <item android:color="#FF788FFB" android:offset="0.0" />
-                    <item android:color="#FFD9DBFC" android:offset="0.43" />
+                    <item android:color="#FF7890FB" android:offset="0.0" />
+                    <item android:color="#FFD9DCFC" android:offset="0.43" />
                     <item android:color="#FFEEEFFE" android:offset="0.8" />
                     <item android:color="#FFFFFFFF" android:offset="1.0" />
                 </gradient>
@@ -36,9 +36,9 @@
                     android:endX="907"
                     android:endY="507"
                     android:type="linear">
-                    <item android:color="#FF1536FA" android:offset="0.0" />
-                    <item android:color="#FF7293FF" android:offset="0.47" />
-                    <item android:color="#FFBDD8FF" android:offset="1.0" />
+                    <item android:color="#FF1538FA" android:offset="0.0" />
+                    <item android:color="#FF7294FF" android:offset="0.47" />
+                    <item android:color="#FFBDD9FF" android:offset="1.0" />
                 </gradient>
             </aapt:attr>
         </path>
@@ -51,27 +51,27 @@
                     android:endX="591"
                     android:endY="744"
                     android:type="linear">
-                    <item android:color="#FF2387F5" android:offset="0.0" />
-                    <item android:color="#FF0F22FC" android:offset="0.45" />
-                    <item android:color="#FF1B06D7" android:offset="1.0" />
+                    <item android:color="#FF2389F5" android:offset="0.0" />
+                    <item android:color="#FF0F25FC" android:offset="0.45" />
+                    <item android:color="#FF1806D7" android:offset="1.0" />
                 </gradient>
             </aapt:attr>
         </path>
 
         <path
             android:pathData="M622,654 C637,615 673,613 699,652 M776,652 C791,614 827,613 852,650"
-            android:strokeColor="#FF200C65"
+            android:strokeColor="#FF1F0C65"
             android:strokeWidth="22"
             android:strokeLineCap="round" />
 
         <group
-            android:translateX="662.24"
-            android:translateY="218.24"
-            android:scaleX="0.23"
-            android:scaleY="0.23">
+            android:translateX="636.96"
+            android:translateY="676.96"
+            android:scaleX="0.42"
+            android:scaleY="0.42">
             <path
                 android:pathData="M512,770 C443,720 355,700 236,700 V284 C355,284 443,304 512,354 C581,304 669,284 788,284 V700 C669,700 581,720 512,770 Z M512,354 V770"
-                android:strokeColor="#FF200C65"
+                android:strokeColor="#FFFFFFFF"
                 android:strokeWidth="72"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round" />
