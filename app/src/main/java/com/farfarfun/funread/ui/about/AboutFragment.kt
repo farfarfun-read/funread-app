@@ -1,6 +1,5 @@
 package com.farfarfun.funread.ui.about
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -9,7 +8,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.farfarfun.funread.R
-import com.farfarfun.funread.constant.AppConst.appInfo
 import com.farfarfun.funread.constant.AppLog
 import com.farfarfun.funread.help.CrashHandler
 import com.farfarfun.funread.help.config.AppConfig
@@ -22,6 +20,7 @@ import com.farfarfun.funread.utils.compress.ZipUtils
 import com.farfarfun.funread.utils.createFileIfNotExist
 import com.farfarfun.funread.utils.createFolderIfNotExist
 import com.farfarfun.funread.utils.delete
+import com.farfarfun.funread.utils.dpToPx
 import com.farfarfun.funread.utils.externalCache
 import com.farfarfun.funread.utils.find
 import com.farfarfun.funread.utils.list
@@ -29,7 +28,6 @@ import com.farfarfun.funread.utils.openInputStream
 import com.farfarfun.funread.utils.openOutputStream
 import com.farfarfun.funread.utils.openUrl
 import com.farfarfun.funread.utils.sendMail
-import com.farfarfun.funread.utils.sendToClip
 import com.farfarfun.funread.utils.showDialogFragment
 import com.farfarfun.funread.utils.toastOnUi
 import kotlinx.coroutines.delay
@@ -42,21 +40,30 @@ class AboutFragment : PreferenceFragmentCompat() {
         WaitDialog(requireContext())
     }
 
+    private var checkingUpdate = false
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.about)
-        findPreference<Preference>("update_log")?.summary =
-            "${getString(R.string.version)} ${appInfo.versionName}"
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         listView.overScrollMode = View.OVER_SCROLL_NEVER
+        listView.clipToPadding = false
+        listView.setPadding(
+            listView.paddingLeft,
+            listView.paddingTop,
+            listView.paddingRight,
+            24.dpToPx()
+        )
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
+            "project_home" -> openUrl(R.string.project_home_url)
+            "releases_page" -> openUrl(R.string.releases_page_url)
             "contributors" -> openUrl(R.string.contributors_url)
-            "update_log" -> showMdFile(getString(R.string.update_log), "updateLog.md")
+            "update_log" -> showUpdateLog()
             "check_update" -> checkUpdate()
             "mail" -> requireContext().sendMail(getString(R.string.email))
             "license" -> showMdFile(getString(R.string.license), "LICENSE.md")
@@ -69,9 +76,12 @@ class AboutFragment : PreferenceFragmentCompat() {
         return super.onPreferenceTreeClick(preference)
     }
 
-    @Suppress("SameParameterValue")
     private fun openUrl(@StringRes addressID: Int) {
         requireContext().openUrl(getString(addressID))
+    }
+
+    internal fun showUpdateLog() {
+        showMdFile(getString(R.string.update_log), "updateLog.md")
     }
 
     /**
@@ -85,7 +95,10 @@ class AboutFragment : PreferenceFragmentCompat() {
     /**
      * 检测更新
      */
-    private fun checkUpdate() {
+    internal fun checkUpdate() {
+        if (checkingUpdate) return
+        checkingUpdate = true
+        (activity as? AboutActivity)?.setCheckingUpdate(true)
         waitDialog.show()
         AppUpdate.gitHubUpdate?.run {
             check(lifecycleScope)
@@ -96,8 +109,14 @@ class AboutFragment : PreferenceFragmentCompat() {
                 }.onError {
                     appCtx.toastOnUi("${getString(R.string.check_update)}\n${it.localizedMessage}")
                 }.onFinally {
+                    checkingUpdate = false
+                    (activity as? AboutActivity)?.setCheckingUpdate(false)
                     waitDialog.dismiss()
                 }
+        } ?: run {
+            checkingUpdate = false
+            (activity as? AboutActivity)?.setCheckingUpdate(false)
+            waitDialog.dismiss()
         }
     }
 

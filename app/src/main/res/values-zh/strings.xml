@@ -97,6 +97,15 @@
     <string name="offline_cache_s">缓存选择的章节到本地</string>
     <string name="change_origin">换源</string>
     <string name="about_description">farfarfun 出品的开源 Android 阅读器，支持自定义书源、本地多格式电子书、RSS 订阅、朗读听书与 Web 端协作阅读。</string>
+    <string name="about_section_project">项目信息</string>
+    <string name="about_section_diagnostics">诊断与日志</string>
+    <string name="about_section_legal">关于与协议</string>
+    <string name="about_project_home">项目主页</string>
+    <string name="about_releases_page">发布页面</string>
+    <string name="about_releases_summary">查看历史版本与离线安装包</string>
+    <string name="about_open_release_page">前往发布页</string>
+    <string name="about_download_now">立即下载</string>
+    <string name="about_checking_update">检查中…</string>
     <string name="app_share_description">趣读（FunRead）下载地址：
 https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="version_name">版本 %s</string>

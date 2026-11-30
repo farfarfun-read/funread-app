@@ -4,9 +4,14 @@ import com.farfarfun.funread.help.update.AppReleaseInfo
 import com.farfarfun.funread.help.update.AppVariant
 import com.farfarfun.funread.help.update.Asset
 import com.farfarfun.funread.help.update.GithubRelease
+import com.farfarfun.funread.help.update.buildFallbackUpdateInfo
 import com.farfarfun.funread.help.update.compareVersionNames
+import com.farfarfun.funread.help.update.isNewerReleaseVersion
+import com.farfarfun.funread.help.update.parseReleaseTagFromRedirectLocation
 import com.farfarfun.funread.help.update.selectBestReleaseForAbis
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +30,54 @@ class VersionCompareTest {
     fun dateVersionComparison_handlesTimestampVersions() {
         assertTrue(compareVersionNames("1.26.112912", "1.26.112910") > 0)
         assertEquals(0, compareVersionNames("1.26.112910", "1.26.112910"))
+    }
+
+    @Test
+    fun isNewerReleaseVersion_handlesSemverDebugAndDateStampLocalBuilds() {
+        assertTrue(isNewerReleaseVersion("v1.2.14", "1.1.0"))
+        assertFalse(isNewerReleaseVersion("v1.2.14", "1.2.14"))
+        assertFalse(isNewerReleaseVersion("v1.1.0", "1.2.14"))
+        assertTrue(isNewerReleaseVersion("v1.2.14", "1.2.14debug"))
+        assertTrue(isNewerReleaseVersion("v1.2.14", "1.1.0debug"))
+        // Local date-stamp builds (1.yy.MMddHH) must still recognize real SemVer releases!
+        assertTrue(isNewerReleaseVersion("v1.2.14", "1.26.112912"))
+        assertTrue(isNewerReleaseVersion("v1.2.14", "1.26.112912debug"))
+    }
+
+    @Test
+    fun parseReleaseTagFromRedirectLocation_extractsTagCleanly() {
+        assertEquals(
+            "v1.2.14",
+            parseReleaseTagFromRedirectLocation(
+                "https://github.com/farfarfun-read/funread-app/releases/tag/v1.2.14"
+            )
+        )
+        assertEquals(
+            "v1.3.0",
+            parseReleaseTagFromRedirectLocation(
+                "/farfarfun-read/funread-app/releases/tag/v1.3.0?ref=app"
+            )
+        )
+        assertNull(parseReleaseTagFromRedirectLocation("https://github.com/farfarfun-read/funread-app/releases"))
+        assertNull(parseReleaseTagFromRedirectLocation(null))
+    }
+
+    @Test
+    fun buildFallbackUpdateInfo_matchesDeviceAbiAndReleasePage() {
+        val v8 = buildFallbackUpdateInfo("v1.2.14", listOf("arm64-v8a", "armeabi-v7a"))
+        assertEquals("v1.2.14", v8.tagName)
+        assertEquals("funread_app_1.2.14_arm64-v8a.apk", v8.fileName)
+        assertEquals(
+            "https://github.com/farfarfun-read/funread-app/releases/download/v1.2.14/funread_app_1.2.14_arm64-v8a.apk",
+            v8.downloadUrl
+        )
+        assertEquals(
+            "https://github.com/farfarfun-read/funread-app/releases/tag/v1.2.14",
+            v8.releasePageUrl
+        )
+
+        val universal = buildFallbackUpdateInfo("1.2.14", listOf("x86_64"))
+        assertEquals("funread_app_1.2.14_universal.apk", universal.fileName)
     }
 
     @Test
@@ -56,15 +109,15 @@ class VersionCompareTest {
     }
 
     @Test
-    fun githubRelease_allowsNullBody() {
+    fun githubRelease_allowsNullBodyAndOctetStreamApkAndLongAssetId() {
         val release = GithubRelease(
             assets = listOf(
                 Asset(
                     apkUrl = "https://example.com/funread_app_1.1.0.apk",
-                    contentType = "application/vnd.android.package-archive",
+                    contentType = "application/octet-stream",
                     createdAt = "2026-11-29T00:00:00Z",
                     downloadCount = 0,
-                    id = 1,
+                    id = 3_000_000_000L,
                     name = "funread_app_1.1.0.apk",
                     state = "uploaded",
                     url = "https://api.example.com/asset/1"

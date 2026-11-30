@@ -1,5 +1,7 @@
 package com.farfarfun.funread.ui.about
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -7,8 +9,12 @@ import com.farfarfun.funread.R
 import com.farfarfun.funread.base.BaseDialogFragment
 import com.farfarfun.funread.databinding.DialogUpdateBinding
 import com.farfarfun.funread.help.update.AppUpdate
+import com.farfarfun.funread.help.update.AppUpdateGitHub
+import com.farfarfun.funread.lib.theme.accentColor
 import com.farfarfun.funread.lib.theme.primaryColor
 import com.farfarfun.funread.model.Download
+import com.farfarfun.funread.utils.ColorUtils
+import com.farfarfun.funread.utils.openUrl
 import com.farfarfun.funread.utils.setLayout
 import com.farfarfun.funread.utils.toastOnUi
 import com.farfarfun.funread.utils.viewbindingdelegate.viewBinding
@@ -25,6 +31,7 @@ class UpdateDialog() : BaseDialogFragment(R.layout.dialog_update) {
             putString("updateBody", updateInfo.updateLog)
             putString("url", updateInfo.downloadUrl)
             putString("name", updateInfo.fileName)
+            putString("releasePageUrl", updateInfo.releasePageUrl)
         }
     }
 
@@ -52,17 +59,34 @@ class UpdateDialog() : BaseDialogFragment(R.layout.dialog_update) {
                 .build()
                 .setMarkdown(binding.textView, updateBody)
         }
+
+        val onAccent = if (ColorUtils.isColorLight(accentColor)) Color.BLACK else Color.WHITE
+        binding.btnDownload.backgroundTintList = ColorStateList.valueOf(accentColor)
+        binding.btnDownload.setTextColor(onAccent)
+
+        val startDownload = {
+            val url = arguments?.getString("url")
+            val name = arguments?.getString("name")
+            if (!url.isNullOrBlank() && !name.isNullOrBlank()) {
+                Download.start(requireContext(), url, name)
+                toastOnUi(R.string.download_start)
+                dismiss()
+            }
+        }
+
+        binding.btnDownload.setOnClickListener { startDownload() }
+        binding.btnReleasePage.setOnClickListener {
+            val pageUrl = arguments?.getString("releasePageUrl")
+                ?.takeIf { it.isNotBlank() }
+                ?: AppUpdateGitHub.RELEASES_PAGE_URL
+            requireContext().openUrl(pageUrl)
+            dismiss()
+        }
+
         binding.toolBar.inflateMenu(R.menu.app_update)
         binding.toolBar.setOnMenuItemClickListener {
             when (it.itemId) {
-                R.id.menu_download -> {
-                    val url = arguments?.getString("url")
-                    val name = arguments?.getString("name")
-                    if (url != null && name != null) {
-                        Download.start(requireContext(), url, name)
-                        toastOnUi(R.string.download_start)
-                    }
-                }
+                R.id.menu_download -> startDownload()
             }
             return@setOnMenuItemClickListener true
         }

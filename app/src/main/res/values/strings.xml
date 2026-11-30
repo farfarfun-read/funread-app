@@ -98,6 +98,15 @@
     <string name="offline_cache_s">cache the selected chapter(s) to Storage</string>
     <string name="change_origin">Change Origin</string>
     <string name="about_description">An open-source Android e-book reader by farfarfun with custom book sources, local multi-format e-books, RSS feeds, TTS/audiobooks, and a built-in Web UI.</string>
+    <string name="about_section_project">Project</string>
+    <string name="about_section_diagnostics">Diagnostics &amp; Logs</string>
+    <string name="about_section_legal">Legal &amp; License</string>
+    <string name="about_project_home">Project Repository</string>
+    <string name="about_releases_page">Releases</string>
+    <string name="about_releases_summary">Browse versions and APK downloads</string>
+    <string name="about_open_release_page">Release Page</string>
+    <string name="about_download_now">Download</string>
+    <string name="about_checking_update">Checking…</string>
     <string name="app_share_description">FunRead download link:
 https://github.com/farfarfun-read/funread-app/releases</string>
     <string name="version_name">Version %s</string>
