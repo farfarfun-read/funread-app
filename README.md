@@ -3,7 +3,7 @@
 [farfarfun](https://github.com/farfarfun) 出品的开源 Android 阅读器，支持自定义书源、本地多格式电子书、RSS 订阅、朗读听书与 Web 端协作阅读。
 
 <div align="center">
-  <img src="app/src/main/res/drawable/image_funread.png" width="112" alt="FunRead" />
+  <img src="https://farfarfun.com/brand/png/icon/funread-256.png" width="112" alt="FunRead" />
   <p><strong>FunRead · 书香随行</strong></p>
   <p><a href="English.md">English</a> · <a href="api.md">API 文档</a> · <a href="CHANGELOG.md">更新日志</a></p>
 </div>
