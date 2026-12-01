@@ -209,7 +209,7 @@ class WebService : BaseService() {
             servicePendingIntent<WebService>(IntentAction.stop)
         )
         val notification = builder.build()
-        startForeground(NotificationId.WebService, notification)
+        startDataSyncForeground(NotificationId.WebService, notification)
     }
 
     @SuppressLint("ObsoleteSdkInt")

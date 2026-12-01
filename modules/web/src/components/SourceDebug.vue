@@ -55,13 +55,14 @@ const startDebug = async () => {
   )
 }
 
-const isBookSource = computed(() => {
-  return /bookSource/i.test(window.location.href)
-})
+const isBookSource = computed(() => store.isBookSource)
 </script>
 
 <style lang="scss" scoped>
 :deep(#debug-text) {
-  height: calc(100vh - 45px - 36px - 5px);
+  height: calc(100vh - 150px);
+  font-family: var(--fr-font-mono);
+  font-size: 13px;
+  line-height: 1.55;
 }
 </style>

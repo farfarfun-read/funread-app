@@ -3,18 +3,22 @@ import App from './App.vue'
 import router from '@/router'
 import store from '@/store'
 import 'element-plus/theme-chalk/dark/css-vars.css'
+import '@/assets/tokens.css'
 
 createApp(App).use(store).use(router).mount('#app')
-// 书架 同步Element PLUS 夜间模式
+// 统一同步 Element Plus 与全局深色模式
+const bookStore = useBookStore()
+const savedDark = localStorage.getItem('funread_web_dark')
+if (savedDark === '1') {
+  bookStore.config.theme = 6
+}
 watch(
-  () => useBookStore().isNight,
+  () => bookStore.isNight,
   isNight => {
-    if (isNight) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    document.documentElement.classList.toggle('dark', isNight)
+    localStorage.setItem('funread_web_dark', isNight ? '1' : '0')
   },
+  { immediate: true },
 )
 
 window.addEventListener('vite:preloadError', event => {

@@ -17,6 +17,7 @@ import com.farfarfun.funread.lib.theme.backgroundColor
 import com.farfarfun.funread.ui.book.read.ReadBookActivity
 import com.farfarfun.funread.ui.main.MainActivity
 import com.farfarfun.funread.utils.BitmapUtils
+import com.farfarfun.funread.utils.applyNavigationBarMargin
 import com.farfarfun.funread.utils.fullScreen
 import com.farfarfun.funread.utils.getPrefBoolean
 import com.farfarfun.funread.utils.getPrefString
@@ -35,6 +36,7 @@ open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         binding.vwTitleLine.setBackgroundColor(accentColor)
+        binding.tvSlogan.applyNavigationBarMargin(withInitialMargin = true)
         // 避免从桌面启动程序后，会重新实例化入口类的activity
         if (intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT != 0) {
             finish()

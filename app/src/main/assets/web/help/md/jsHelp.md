@@ -1,5 +1,5 @@
 # js变量和函数
-> 阅读使用[Rhino v1.8.0](https://github.com/mozilla/rhino) 作为JavaScript引擎以便于[调用Java类和方法](https://m.jb51.net/article/92138.htm)，查看[ECMAScript兼容性表格](https://mozilla.github.io/rhino/compat/engines.html)
+> FunRead 使用[Rhino v1.8.1](https://github.com/mozilla/rhino) 作为JavaScript引擎以便于[调用Java类和方法](https://m.jb51.net/article/92138.htm)，查看[ECMAScript兼容性表格](https://mozilla.github.io/rhino/compat/engines.html)
 
 > [Rhino运行时](https://github.com/mozilla/rhino/blob/master/rhino/src/main/java/org/mozilla/javascript/ScriptRuntime.java)懒加载导入的Java类和方法
 
@@ -7,13 +7,13 @@
 |------|-----|------|----|------|
 |JavaImporter|importClass importPackage| |[ImporterTopLevel](https://github.com/mozilla/rhino/blob/master/rhino/src/main/java/org/mozilla/javascript/ImporterTopLevel.java)|导入Java类到JavaScript|
 ||getClass|Packages java javax ...|[NativeJavaTopPackage](https://github.com/mozilla/rhino/blob/master/rhino/src/main/java/org/mozilla/javascript/NativeJavaTopPackage.java)|默认导入JavaScript中的Java类|
-|JavaAdapter|||[JavaAdapter](https://github.com/mozilla/rhino/blob/master/rhino/src/main/java//org/mozilla/javascript/JavaAdapter.java)|继承Java类|
+|JavaAdapter|||[JavaAdapter](https://github.com/mozilla/rhino/blob/master/rhino/src/main/java/org/mozilla/javascript/JavaAdapter.java)|继承Java类|
 
-> 注意`java`变量指向已经被阅读修改，如果想要调用`java.*`下的包，请使用`Packages.java.*`
+> 注意`java`变量指向已经被 FunRead 修改，如果想要调用`java.*`下的包，请使用`Packages.java.*`
 
-> 在书源规则中使用`@js` `<js>` `{{}}`可使用JavaScript调用阅读部分内置的类和方法
+> 在书源规则中使用`@js` `<js>` `{{}}`可使用JavaScript调用 FunRead 部分内置的类和方法
 
-> 注意为了安全，阅读会屏蔽部分java类调用，见[RhinoClassShutter](https://github.com/farfarfun-read/funread-app/blob/main/modules/rhino/src/main/java/com/script/rhino/RhinoClassShutter.kt)
+> 注意为了安全，FunRead 会屏蔽部分java类调用，见[RhinoClassShutter](https://github.com/farfarfun-read/funread-app/blob/master/modules/rhino/src/main/java/com/script/rhino/RhinoClassShutter.kt)
 
 > 不同的书源规则中支持的调用的Java类和方法可能有所不同
 
@@ -24,25 +24,24 @@
 |java|当前类|
 |baseUrl|当前url,String  |
 |result|上一步的结果|
-|book|[书籍类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/data/entities/Book.kt)|
-|rssArticle|[Article类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/data/entities/RssArticle.kt)|
-|chapter|[章节类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/data/entities/BookChapter.kt)|
-|source|[基础书源类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/data/entities/BaseSource.kt)|
-|cookie|[cookie操作类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/help/http/CookieStore.kt)| 
-|cache|[缓存操作类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/help/CacheManager.kt)|
+|book|[书籍类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/data/entities/Book.kt)|
+|rssArticle|[Article类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/data/entities/RssArticle.kt)|
+|chapter|[章节类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/data/entities/BookChapter.kt)|
+|source|[基础书源类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/data/entities/BaseSource.kt)|
+|cookie|[cookie操作类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/help/http/CookieStore.kt)| 
+|cache|[缓存操作类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/help/CacheManager.kt)|
 |title|章节当前标题 String|
 |src| 请求返回的源码|
 |nextChapterUrl|下一章节url|
 
 ## 当前类对象的可使用的部分方法
 
-### [RssJsExtensions](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/ui/rss/read/RssJsExtensions.kt)
+### [RssJsExtensions](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/ui/rss/read/RssJsExtensions.kt)
 > 只能在订阅源`shouldOverrideUrlLoading`规则中使用  
 > 订阅添加跳转url拦截, js, 返回true拦截,js变量url,可以通过js打开url  
 > url跳转拦截规则不能执行耗时操作
-> 例子https://github.com/farfarfun-read/funread-app/discussions/3259
 
-* 调用阅读搜索
+* 调用 FunRead 搜索
 
 ```js
 java.searchBook(bookName: String)
@@ -54,7 +53,7 @@ java.searchBook(bookName: String)
 java.addBook(bookUrl: String)
 ```
 
-### [AnalyzeUrl](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/model/analyzeRule/AnalyzeUrl.kt) 部分函数
+### [AnalyzeUrl](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/model/analyzeRule/AnalyzeUrl.kt) 部分函数
 > js中通过java.调用,只在`登录检查JS`规则中有效
 ```js
 initUrl() //重新解析url,可以用于登录检测js登录后重新解析url重新访问
@@ -63,7 +62,7 @@ getStrResponse( jsStr: String? = null, sourceRegex: String? = null) //返回访�
 getResponse(): Response //返回访问结果,网络朗读引擎采用的是这个,调用登录后在调用这方法可以重新访问,参考阿里云登录检测
 ```
 
-### [AnalyzeRule](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/model/analyzeRule/AnalyzeRule.kt) 部分函数
+### [AnalyzeRule](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/model/analyzeRule/AnalyzeRule.kt) 部分函数
 * 获取文本/文本列表
 > `mContent` 待解析源代码，默认为当前页面  
 > `isUrl` 链接标识，默认为`false`
@@ -101,9 +100,9 @@ java.get(key)
 java.put(key, value)
 ```
 
-### [js扩展类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/help/JsExtensions.kt) 部分函数
+### [js扩展类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/help/JsExtensions.kt) 部分函数
 
-* 链接解析[JsURL](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/utils/JsURL.kt)
+* 链接解析[JsURL](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/utils/JsURL.kt)
 ```js
 java.toURL(url): JsURL
 java.toURL(url, baseUrl): JsURL
@@ -239,7 +238,7 @@ java.timeFormat(time: Long): String
 java.htmlFormat(str: String): String
 ```
 * 文件
->  所有对于文件的读写删操作都是相对路径,只能操作阅读缓存/android/data/{package}/cache/内的文件
+>  所有对于文件的读写删操作都是相对路径,只能操作 FunRead 缓存/android/data/{package}/cache/内的文件
 ```js
 //文件下载 url用于生成文件名，返回文件路径
 downloadFile(url: String): String
@@ -256,7 +255,7 @@ readTxtFile(path: String): String
 deleteFile(path: String) 
 ```
 
-### [js加解密类](https://github.com/farfarfun-read/funread-app/blob/main/app/src/main/java/io/funread/app/help/JsEncodeUtils.kt) 部分函数
+### [js加解密类](https://github.com/farfarfun-read/funread-app/blob/master/app/src/main/java/com/farfarfun/funread/help/JsEncodeUtils.kt) 部分函数
 
 > 提供在JavaScript环境中快捷调用crypto算法的函数，由[hutool-crypto](https://www.hutool.cn/docs/#/crypto/概述)实现  
 > 由于兼容性问题，hutool-crypto当前版本为5.8.22  

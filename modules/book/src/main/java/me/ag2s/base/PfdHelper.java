@@ -15,11 +15,6 @@ import java.io.IOException;
 @SuppressWarnings("unused")
 public final class PfdHelper {
 
-    /**
-     * 读取基本类型的buffer
-     */
-    private static final byte[] readBuffer = new byte[8];
-
     public static void seek(ParcelFileDescriptor pfd, long pos) throws IOException {
         try {
             android.system.Os.lseek(pfd.getFileDescriptor(), pos, OsConstants.SEEK_SET);
@@ -54,7 +49,8 @@ public final class PfdHelper {
     }
 
     public static int read(ParcelFileDescriptor pfd) throws IOException {
-        return (read(pfd, readBuffer, 0, 1) != -1) ? readBuffer[0] & 0xff : -1;
+        byte[] buf = new byte[1];
+        return (read(pfd, buf, 0, 1) > 0) ? (buf[0] & 0xff) : -1;
     }
 
     public static int read(ParcelFileDescriptor pfd, byte[] b, int off, int len) throws IOException {
@@ -70,10 +66,13 @@ public final class PfdHelper {
     }
 
     public static void readFully(ParcelFileDescriptor pfd, byte[] b, int off, int len) throws IOException {
+        if (len <= 0) {
+            return;
+        }
         int n = 0;
         do {
             int count = read(pfd, b, off + n, len - n);
-            if (count < 0)
+            if (count <= 0)
                 throw new EOFException();
             n += count;
         } while (n < len);

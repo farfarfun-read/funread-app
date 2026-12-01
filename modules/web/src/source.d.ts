@@ -79,25 +79,25 @@ type BookSoure = BaseSource & {
   // 段评规则
   ruleReview?: ReviewRule
 }
-type RuleSearch = {
+type SearchRule = {
   checkKeyWord?: string
-  [prop: string]: string
+  [prop: string]: string | undefined
 }
-/* type ExploreRule = {
-    [prop:string]: string
+type ExploreRule = {
+  [prop: string]: string | undefined
 }
 type BookInfoRule = {
-    [prop:string]: string
+  [prop: string]: string | undefined
 }
 type TocRule = {
-    [prop:string]: string
+  [prop: string]: string | undefined
 }
 type ContentRule = {
-    [prop:string]: string
+  [prop: string]: string | undefined
 }
 type ReviewRule = {
-    [prop:string]: string
-} */
+  [prop: string]: string | undefined
+}
 type RssSource = BaseSource & {
   sourceUrl: string
   // 名称

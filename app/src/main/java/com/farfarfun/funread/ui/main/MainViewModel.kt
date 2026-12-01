@@ -167,13 +167,19 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
             book.sync(oldBook)
             book.removeType(BookType.updateError)
             if (book.bookUrl == bookUrl) {
-                appDb.bookDao.update(book)
+                appDb.runInTransaction {
+                    appDb.bookDao.update(book)
+                    appDb.bookChapterDao.delByBook(bookUrl)
+                    appDb.bookChapterDao.insert(*toc.toTypedArray())
+                }
             } else {
-                appDb.bookDao.replace(oldBook, book)
+                appDb.runInTransaction {
+                    appDb.bookDao.replace(oldBook, book)
+                    appDb.bookChapterDao.delByBook(bookUrl)
+                    appDb.bookChapterDao.insert(*toc.toTypedArray())
+                }
                 BookHelp.updateCacheFolder(oldBook, book)
             }
-            appDb.bookChapterDao.delByBook(bookUrl)
-            appDb.bookChapterDao.insert(*toc.toTypedArray())
             ReadBook.onChapterListUpdated(book)
             addDownload(source, book)
         }.onFailure {

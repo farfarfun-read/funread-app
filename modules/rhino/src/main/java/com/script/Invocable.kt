@@ -9,8 +9,8 @@ interface Invocable {
     fun <T> getInterface(obj: Any?, paramClass: Class<T>): T?
 
     @Throws(ScriptException::class, NoSuchMethodException::class)
-    fun invokeFunction(name: String, vararg args: Any): Any?
+    fun invokeFunction(name: String, vararg args: Any?): Any?
 
     @Throws(ScriptException::class, NoSuchMethodException::class)
-    fun invokeMethod(obj: Any?, name: String, vararg args: Any): Any?
+    fun invokeMethod(obj: Any?, name: String, vararg args: Any?): Any?
 }

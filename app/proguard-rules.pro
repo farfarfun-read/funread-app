@@ -22,19 +22,11 @@
 # 混合时不使用大小写混合，混合后的类名为小写
 -dontusemixedcaseclassnames
 
-# 这句话能够使我们的项目混淆后产生映射文件
-# 包含有类名->混淆后类名的映射关系
--verbose
-
 # 保留Annotation不混淆
 -keepattributes *Annotation*,InnerClasses
 
 # 避免混淆泛型
 -keepattributes Signature
-
-# 指定混淆是采用的算法，后面的参数是一个过滤器
-# 这个过滤器是谷歌推荐的算法，一般不做更改
--optimizations !code/simplification/cast,!field/*,!class/merging/*
 
 -flattenpackagehierarchy
 
@@ -43,18 +35,12 @@
 # Android开发中一些需要保留的公共部分
 #
 #############################################
-# 屏蔽错误Unresolved class name
-#noinspection ShrinkerUnresolvedReference
 
-# 移除Log类打印各个等级日志的代码，打正式包的时候可以做为禁log使用，这里可以作为禁止log打印的功能使用
-# 记得proguard-android.txt中一定不要加-dontoptimize才起作用
-# 另外的一种实现方案是通过BuildConfig.DEBUG的变量来控制
+# 正式包仅移除 v/d/i 调试日志，保留 w/e 以便排查线上异常
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int i(...);
-    public static int w(...);
     public static int d(...);
-    public static int e(...);
 }
 
 # 保持js引擎调用的java类

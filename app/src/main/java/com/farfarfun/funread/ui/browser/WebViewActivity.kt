@@ -167,6 +167,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             setDarkeningAllowed(AppConfig.isNightTheme)
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             domStorageEnabled = true
+            allowFileAccess = false
             allowContentAccess = true
             useWideViewPort = true
             loadWithOverviewMode = true
@@ -331,13 +332,31 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             }
         }
 
-        @SuppressLint("WebViewClientOnReceivedSslError")
         override fun onReceivedSslError(
             view: WebView?,
             handler: SslErrorHandler?,
             error: SslError?
         ) {
-            handler?.proceed()
+            if (isFinishing || isDestroyed) {
+                handler?.cancel()
+                return
+            }
+            var handled = false
+            alert("安全警告", "网站 SSL 证书验证失败（${error?.url.orEmpty()}），是否仍要继续访问？") {
+                okButton {
+                    handled = true
+                    handler?.proceed()
+                }
+                cancelButton {
+                    handled = true
+                    handler?.cancel()
+                }
+                onDismiss {
+                    if (!handled) {
+                        handler?.cancel()
+                    }
+                }
+            }
         }
 
     }

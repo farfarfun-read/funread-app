@@ -35,7 +35,7 @@ class BadgeView @JvmOverloads constructor(
             field = hideOnNull
             text = text
         }
-    private var radius: Float = 0.toFloat()
+    private var radiusPx: Float = 0f
     private var flatangle: Boolean
 
     val badgeCount: Int?
@@ -73,8 +73,8 @@ class BadgeView @JvmOverloads constructor(
 
     init {
         val typedArray = context.obtainStyledAttributes(attrs, R.styleable.BadgeView)
-        val radios =
-            typedArray.getDimensionPixelOffset(R.styleable.BadgeView_radius, 8)
+        val radiusAttrPx =
+            typedArray.getDimensionPixelOffset(R.styleable.BadgeView_radius, dip2Px(9f))
         flatangle =
             typedArray.getBoolean(R.styleable.BadgeView_up_flat_angle, false)
         typedArray.recycle()
@@ -90,19 +90,19 @@ class BadgeView @JvmOverloads constructor(
 
         //setTypeface(Typeface.DEFAULT_BOLD);
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-        setPadding(dip2Px(5f), dip2Px(1f), dip2Px(5f), dip2Px(1f))
-        radius = radios.toFloat()
+        setPadding(dip2Px(6f), dip2Px(1.5f), dip2Px(6f), dip2Px(1.5f))
+        radiusPx = radiusAttrPx.toFloat()
 
         // set default background
-        setBackground(radius, context.accentColor)
+        setBackgroundPx(radiusPx, context.accentColor)
 
         gravity = Gravity.CENTER
 
         // default values
         isHideOnNull = true
         setBadgeCount(0)
-        minWidth = dip2Px(16f)
-        minHeight = dip2Px(16f)
+        minWidth = dip2Px(18f)
+        minHeight = dip2Px(18f)
     }
 
     override fun setBackgroundColor(color: Int) {
@@ -110,15 +110,19 @@ class BadgeView @JvmOverloads constructor(
         if (background is ShapeDrawable && background.paint.color == color) {
             return
         }
-        setBackground(radius, color)
+        setBackgroundPx(radiusPx, color)
     }
 
     fun setBackground(dipRadius: Float, badgeColor: Int) {
-        val radius = dip2Px(dipRadius).toFloat()
+        radiusPx = dip2Px(dipRadius).toFloat()
+        setBackgroundPx(radiusPx, badgeColor)
+    }
+
+    private fun setBackgroundPx(radius: Float, badgeColor: Int) {
         val radiusArray =
             floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
         if (flatangle) {
-            radiusArray.fill(0f, 0, 3)
+            radiusArray.fill(0f, 0, 4)
         }
 
         val roundRect = RoundRectShape(radiusArray, null, null)
@@ -126,7 +130,7 @@ class BadgeView @JvmOverloads constructor(
         bgDrawable.paint.color = badgeColor
         background = bgDrawable
         setTextColor(
-            if (ColorUtils.isColorLight(badgeColor)) {
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(badgeColor) > 0.22) {
                 Color.BLACK
             } else {
                 Color.WHITE
@@ -154,7 +158,7 @@ class BadgeView @JvmOverloads constructor(
         if (highlight) {
             setBackgroundColor(context.accentColor)
         } else {
-            setBackgroundColor(context.getCompatColor(R.color.darker_gray))
+            setBackgroundColor(context.getCompatColor(R.color.tv_text_summary))
         }
     }
 

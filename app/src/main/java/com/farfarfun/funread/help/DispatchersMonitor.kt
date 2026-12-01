@@ -28,12 +28,15 @@ object DispatchersMonitor {
         }.asCoroutineDispatcher()
     }
 
-    private val scope = CoroutineScope(dispatcher)
+    private var scope: CoroutineScope? = null
 
     fun init() {
-        scope.coroutineContext.cancelChildren()
+        scope?.coroutineContext?.cancelChildren()
         if (!AppConfig.recordLog) {
             return
+        }
+        if (scope == null) {
+            scope = CoroutineScope(dispatcher)
         }
         monitor(IO)
         monitor(Default)
@@ -42,15 +45,19 @@ object DispatchersMonitor {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun monitor(dispatcher: CoroutineDispatcher) {
-        scope.launch {
-            while (isActive) select {
-                launch {
+        scope?.launch {
+            while (isActive) {
+                val probeJob = launch {
                     withContext(dispatcher) {
                         delay(3000)
                     }
-                }.onJoin {}
-                onTimeout(5000) {
-                    LogUtils.d(TAG, "Dispatcher $dispatcher is timed out waiting for for 5000ms.")
+                }
+                select {
+                    probeJob.onJoin {}
+                    onTimeout(5000) {
+                        probeJob.cancel()
+                        LogUtils.d(TAG, "Dispatcher $dispatcher is timed out waiting for 5000ms.")
+                    }
                 }
             }
         }

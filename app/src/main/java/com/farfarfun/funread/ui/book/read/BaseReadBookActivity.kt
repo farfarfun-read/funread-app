@@ -165,6 +165,8 @@ abstract class BaseReadBookActivity :
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.insetsController?.run {
+                systemBarsBehavior =
+                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 if (toolBarHide && ReadBookConfig.hideNavigationBar) {
                     hide(WindowInsets.Type.navigationBars())
                 } else {
@@ -176,8 +178,9 @@ abstract class BaseReadBookActivity :
                     show(WindowInsets.Type.statusBars())
                 }
             }
+        } else {
+            upSystemUiVisibilityO(isInMultiWindow, toolBarHide)
         }
-        upSystemUiVisibilityO(isInMultiWindow, toolBarHide)
         if (toolBarHide) {
             setLightStatusBar(ReadBookConfig.durConfig.curStatusIconDark())
         } else {
@@ -230,6 +233,12 @@ abstract class BaseReadBookActivity :
 
     @SuppressLint("RtlHardcoded")
     private fun upNavigationBar() {
+        val navBgColor = if (binding.readMenu.isVisible) {
+            binding.readMenu.menuBgColor
+        } else {
+            bottomBackground
+        }
+        binding.navigationBar.setBackgroundColor(navBgColor)
         binding.navigationBar.gone(!menuLayoutIsVisible)
     }
 
@@ -251,7 +260,12 @@ abstract class BaseReadBookActivity :
      * 适配刘海
      */
     private fun upLayoutInDisplayCutoutMode() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode = if (ReadBookConfig.readBodyToLh) {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

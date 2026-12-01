@@ -22,6 +22,7 @@ import com.farfarfun.funread.constant.AppConst
 import com.farfarfun.funread.data.entities.BaseSource
 import com.farfarfun.funread.databinding.FragmentWebViewLoginBinding
 import com.farfarfun.funread.help.http.CookieStore
+import com.farfarfun.funread.lib.dialogs.alert
 import com.farfarfun.funread.lib.theme.accentColor
 import com.farfarfun.funread.utils.NetworkUtils
 import com.farfarfun.funread.utils.gone
@@ -69,6 +70,7 @@ class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
         binding.webView.settings.apply {
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             domStorageEnabled = true
+            allowFileAccess = false
             useWideViewPort = true
             loadWithOverviewMode = true
             builtInZoomControls = true
@@ -122,13 +124,31 @@ class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
                 }
             }
 
-            @SuppressLint("WebViewClientOnReceivedSslError")
             override fun onReceivedSslError(
                 view: WebView?,
                 handler: SslErrorHandler?,
                 error: SslError?
             ) {
-                handler?.proceed()
+                if (!isAdded) {
+                    handler?.cancel()
+                    return
+                }
+                var handled = false
+                alert("安全警告", "网站 SSL 证书验证失败（${error?.url.orEmpty()}），继续访问可能导致登录信息泄露，是否仍要继续？") {
+                    okButton {
+                        handled = true
+                        handler?.proceed()
+                    }
+                    cancelButton {
+                        handled = true
+                        handler?.cancel()
+                    }
+                    onDismiss {
+                        if (!handled) {
+                            handler?.cancel()
+                        }
+                    }
+                }
             }
         }
         binding.webView.webChromeClient = object : WebChromeClient() {

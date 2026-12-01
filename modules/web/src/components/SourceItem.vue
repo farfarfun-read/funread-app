@@ -8,8 +8,10 @@
       edit: sourceUrl == currentSourceUrl,
     }"
   >
-    {{ getSourceName(source) }}
-    <el-button text :icon="Edit" @click="handleSourceClick(source)" />
+    <span class="source-name" :title="getSourceName(source)">{{
+      getSourceName(source)
+    }}</span>
+    <el-button text :icon="Edit" @click.stop="handleSourceClick(source)" />
   </el-checkbox>
 </template>
 
@@ -39,9 +41,16 @@ const isSaveError = computed(() => {
 <style lang="scss" scoped>
 :deep(.el-checkbox__label) {
   flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+}
+.source-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .error {
   border-color: var(--el-color-error) !important;
@@ -51,6 +60,7 @@ const isSaveError = computed(() => {
   --el-checkbox-checked-input-border-color: var(--el-color-error);
 }
 .edit {
-  border-color: var(--el-color-dark) !important;
+  border-color: var(--el-color-primary) !important;
+  background-color: var(--el-color-primary-light-9);
 }
 </style>

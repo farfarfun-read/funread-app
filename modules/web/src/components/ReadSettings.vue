@@ -110,16 +110,14 @@
         <li class="paragraph-spacing">
           <i>段距</i>
           <div class="resize">
-            <div class="resize">
-              <span class="less" @click="lessParagraphSpacing"
-                ><em class="iconfont">&#58966;</em></span
-              ><b></b>
-              <span class="lang">{{ spacing.paragraph.toFixed(1) }}</span
-              ><b></b>
-              <span class="more" @click="moreParagraphSpacing"
-                ><em class="iconfont">&#58976;</em></span
-              >
-            </div>
+            <span class="less" @click="lessParagraphSpacing"
+              ><em class="iconfont">&#58966;</em></span
+            ><b></b>
+            <span class="lang">{{ spacing.paragraph.toFixed(1) }}</span
+            ><b></b>
+            <span class="more" @click="moreParagraphSpacing"
+              ><em class="iconfont">&#58976;</em></span
+            >
           </div>
         </li>
         <li class="read-width" v-if="!store.miniInterface">
@@ -137,16 +135,14 @@
         <li class="paragraph-spacing">
           <i>翻页速度</i>
           <div class="resize">
-            <div class="resize">
-              <span class="less" @click="lessJumpDuration">
-                <em class="iconfont">&#xe625;</em>
-              </span>
-              <b></b> <span class="lang">{{ jumpDuration }}</span
-              ><b></b>
-              <span class="more" @click="moreJumpDuration"
-                ><em class="iconfont">&#xe626;</em></span
-              >
-            </div>
+            <span class="less" @click="lessJumpDuration">
+              <em class="iconfont">&#xe625;</em>
+            </span>
+            <b></b> <span class="lang">{{ jumpDuration }}</span
+            ><b></b>
+            <span class="more" @click="moreJumpDuration"
+              ><em class="iconfont">&#xe626;</em></span
+            >
           </div>
         </li>
         <li class="infinite-loading">
@@ -172,7 +168,6 @@
 </template>
 
 <script setup lang="ts">
-import '../assets/fonts/popfont.css'
 import '../assets/fonts/iconfont.css'
 import settings from '../config/themeConfig'
 import API from '@api'
@@ -264,12 +259,24 @@ const loadFontFromURL = () => {
           ElMessage.error('浏览器不支持FontFace')
           return done()
         }
-        const fontface = new FontFace(customFontName.value, `url("${url}")`)
-        document.fonts.add(fontface)
+        let safeUrl: string
+        try {
+          const parsed = new URL(url)
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error('仅支持 http/https 链接')
+          }
+          safeUrl = parsed.toString().replace(/["\\]/g, '\\$&')
+        } catch {
+          instance.confirmButtonLoading = false
+          instance.confirmButtonText = '确定'
+          ElMessage.error('请输入有效的 http/https 字体链接')
+          return
+        }
+        const fontface = new FontFace(customFontName.value, `url("${safeUrl}")`)
         fontface
           .load()
-          //API.getBookShelf()
-          .then(function () {
+          .then(function (loadedFace) {
+            document.fonts.add(loadedFace)
             instance.confirmButtonLoading = false
             ElMessage.info('字体加载成功！')
             setCustomFont()
@@ -303,23 +310,42 @@ const lessFontSize = () => {
 const spacing = computed(() => {
   return store.config.spacing
 })
+const round2 = (v: number) => Math.round(v * 100) / 100
 const lessLetterSpacing = () => {
-  store.config.spacing.letter -= 0.01
+  store.config.spacing.letter = Math.max(
+    0,
+    round2(store.config.spacing.letter - 0.01),
+  )
 }
 const moreLetterSpacing = () => {
-  store.config.spacing.letter += 0.01
+  store.config.spacing.letter = Math.min(
+    1,
+    round2(store.config.spacing.letter + 0.01),
+  )
 }
 const lessLineSpacing = () => {
-  store.config.spacing.line -= 0.1
+  store.config.spacing.line = Math.max(
+    0.4,
+    round2(store.config.spacing.line - 0.1),
+  )
 }
 const moreLineSpacing = () => {
-  store.config.spacing.line += 0.1
+  store.config.spacing.line = Math.min(
+    2.0,
+    round2(store.config.spacing.line + 0.1),
+  )
 }
 const lessParagraphSpacing = () => {
-  store.config.spacing.paragraph -= 0.1
+  store.config.spacing.paragraph = Math.max(
+    0,
+    round2(store.config.spacing.paragraph - 0.1),
+  )
 }
 const moreParagraphSpacing = () => {
-  store.config.spacing.paragraph += 0.1
+  store.config.spacing.paragraph = Math.min(
+    3,
+    round2(store.config.spacing.paragraph + 0.1),
+  )
 }
 
 //页面宽度
@@ -328,11 +354,11 @@ const readWidth = computed(() => {
 })
 const moreReadWidth = () => {
   // 此时会截断页面
-  if (store.config.readWidth + 160 + 2 * 68 > window.innerWidth) return
-  store.config.readWidth += 160
+  if (store.config.readWidth + 80 + 2 * 68 > window.innerWidth) return
+  store.config.readWidth += 80
 }
 const lessReadWidth = () => {
-  if (store.config.readWidth > 640) store.config.readWidth -= 160
+  if (store.config.readWidth > 640) store.config.readWidth -= 80
 }
 
 //翻页速度
@@ -369,24 +395,23 @@ const setInfiniteLoading = (loading: boolean) => {
 
 .settings-wrapper {
   user-select: none;
-  margin: -13px;
-  /*   width: 478px;
-  height: 350px; */
+  box-sizing: border-box;
   text-align: left;
-  padding: 40px 0 40px 24px;
-  background: #ede7da url('../assets/imgs/themes/popup_1.png') repeat;
+  padding: 24px 20px;
+  background: #fbf8f1;
 
   .settings-title {
     font-size: 18px;
-    line-height: 22px;
-    margin-bottom: 28px;
-    font-family: FZZCYSK;
-    font-weight: 400;
+    line-height: 24px;
+    margin-bottom: 20px;
+    font-family: var(--fr-font-serif);
+    font-weight: 700;
   }
 
   .setting-list {
     max-height: calc(70vh - 50px);
-    overflow: auto;
+    overflow-y: auto;
+    padding-right: 4px;
 
     ul {
       list-style: none outside none;
@@ -395,30 +420,38 @@ const setInfiniteLoading = (loading: boolean) => {
 
       li {
         list-style: none outside none;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 0;
 
         i {
-          font:
-            12px / 16px PingFangSC-Regular,
-            '-apple-system',
-            Simsun;
+          font-style: normal;
+          font-family: var(--fr-font-sans);
+          font-size: 13px;
+          line-height: 18px;
           display: inline-block;
-          min-width: 48px;
-          margin-right: 16px;
-          vertical-align: middle;
-          color: #666;
+          min-width: 58px;
+          margin-right: 12px;
+          color: #555962;
         }
 
         .theme-item {
           line-height: 32px;
           width: 34px;
           height: 34px;
-          margin-right: 16px;
-          margin-top: 5px;
+          margin-right: 12px;
           border-radius: 100%;
-          display: inline-block;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           cursor: pointer;
-          text-align: center;
-          vertical-align: middle;
+          box-sizing: border-box;
+          transition: transform 0.15s ease, border-color 0.15s ease;
+
+          &:hover {
+            transform: scale(1.06);
+          }
 
           .iconfont {
             display: none;
@@ -426,7 +459,7 @@ const setInfiniteLoading = (loading: boolean) => {
         }
 
         .selected {
-          color: #ed4259;
+          color: #c8233a;
 
           .iconfont {
             display: inline;
@@ -436,38 +469,42 @@ const setInfiniteLoading = (loading: boolean) => {
 
       .font-list,
       .infinite-loading {
-        margin-top: 28px;
+        margin-top: 18px;
 
         .font-item,
         .infinite-loading-item {
-          width: 78px;
+          min-width: 72px;
           height: 34px;
+          padding: 0 12px;
+          box-sizing: border-box;
           cursor: pointer;
-          margin-right: 16px;
-          border-radius: 2px;
+          margin-right: 10px;
+          border-radius: 6px;
           text-align: center;
-          vertical-align: middle;
-          display: inline-block;
-          font:
-            14px / 34px PingFangSC-Regular,
-            HelveticaNeue-Light,
-            'Helvetica Neue Light',
-            'Microsoft YaHei',
-            sans-serif;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-family: var(--fr-font-sans);
+          font-size: 13px;
+          transition: border-color 0.15s ease, color 0.15s ease;
         }
         .font-item-input {
-          width: 168px;
-          color: #000000;
+          width: 176px;
+          max-width: 100%;
+          color: inherit;
+          text-align: left;
+          outline: none;
         }
         .selected {
-          color: #ed4259;
-          border: 1px solid #ed4259;
+          color: #c8233a;
+          border: 1px solid #c8233a;
+          font-weight: 600;
         }
 
         .font-item:hover,
         .infinite-loading-item:hover {
-          border: 1px solid #ed4259;
-          color: #ed4259;
+          border-color: #c8233a;
+          color: #c8233a;
         }
       }
 
@@ -476,23 +513,26 @@ const setInfiniteLoading = (loading: boolean) => {
       .letter-spacing,
       .line-spacing,
       .paragraph-spacing {
-        margin-top: 28px;
+        margin-top: 18px;
 
         .resize {
-          display: inline-block;
-          width: 274px;
-          height: 34px;
-          vertical-align: middle;
-          border-radius: 2px;
+          display: inline-flex;
+          align-items: center;
+          width: 100%;
+          max-width: 274px;
+          height: 36px;
+          border-radius: 8px;
+          box-sizing: border-box;
 
           span {
-            width: 89px;
-            height: 34px;
-            line-height: 34px;
-            display: inline-block;
+            flex: 1;
+            height: 36px;
+            line-height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             text-align: center;
-            vertical-align: middle;
 
             em {
               font-style: normal;
@@ -501,19 +541,21 @@ const setInfiniteLoading = (loading: boolean) => {
 
           .less:hover,
           .more:hover {
-            color: #ed4259;
+            color: #c8233a;
           }
 
           .lang {
-            color: #a6a6a6;
-            font-weight: 400;
-            font-family: FZZCYSK;
+            color: #4b5059;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: var(--fr-font-sans);
+            font-variant-numeric: tabular-nums;
+            cursor: default;
           }
 
           b {
             display: inline-block;
-            height: 20px;
-            vertical-align: middle;
+            height: 18px;
           }
         }
       }
@@ -522,75 +564,112 @@ const setInfiniteLoading = (loading: boolean) => {
 }
 
 .night {
+  color: #c8cdd3;
+
+  .setting-list ul li i {
+    color: #9ca3af;
+  }
+
+  .setting-list ul .font-size .resize .lang,
+  .setting-list ul .read-width .resize .lang,
+  .setting-list ul .letter-spacing .resize .lang,
+  .setting-list ul .line-spacing .resize .lang,
+  .setting-list ul .paragraph-spacing .resize .lang {
+    color: #c8cdd3;
+  }
+
   :deep(.theme-item) {
-    border: 1px solid #666;
+    border: 1px solid #4b5262;
   }
 
   :deep(.selected) {
-    border: 1px solid #666;
+    border: 1.5px solid #ff6b81;
+    color: #ff7a8a;
   }
 
   :deep(.moon-icon) {
-    color: #ed4259;
+    color: #ff7a8a;
   }
 
   :deep(.font-list),
   .infinite-loading {
     .font-item,
     .infinite-loading-item {
-      border: 1px solid #666;
-      background: rgba(45, 45, 45, 0.5);
+      border: 1px solid #4b5262;
+      background: rgba(255, 255, 255, 0.06);
+      color: #d6dbe2;
+    }
+
+    .font-item.selected,
+    .infinite-loading-item.selected {
+      border-color: #ff6b81;
+      color: #ff7a8a;
     }
   }
 
   :deep(.resize) {
-    border: 1px solid #666;
-    background: rgba(45, 45, 45, 0.5);
+    border: 1px solid #4b5262;
+    background: rgba(255, 255, 255, 0.06);
 
     b {
-      border-right: 1px solid #666;
+      border-right: 1px solid #4b5262;
     }
   }
 }
 
 .day {
+  color: #1f2329;
+
   :deep(.theme-item) {
-    border: 1px solid #e5e5e5;
+    border: 1px solid rgba(0, 0, 0, 0.14);
   }
 
   :deep(.selected) {
-    border: 1px solid #ed4259;
+    border: 1.5px solid #c8233a;
   }
 
   :deep(.moon-icon) {
     display: inline;
-    color: rgba(255, 255, 255, 0.2);
+    color: #f3f4f6;
   }
 
   :deep(.font-list),
   .infinite-loading {
     .font-item,
     .infinite-loading-item {
-      background: rgba(255, 255, 255, 0.5);
-      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .font-item.selected,
+    .infinite-loading-item.selected {
+      border-color: #c8233a;
+      color: #c8233a;
     }
   }
 
   :deep(.resize) {
-    border: 1px solid #e5e5e5;
-    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.7);
 
     b {
-      border-right: 1px solid #e5e5e5;
+      border-right: 1px solid rgba(0, 0, 0, 0.1);
     }
   }
 }
 
 @media screen and (max-width: 500px) {
-  .settings-wrapper i {
-    display: flex !important;
-    flex-wrap: wrap;
-    padding-bottom: 5px !important;
+  .settings-wrapper {
+    padding: 18px 16px;
+
+    .setting-list ul li {
+      flex-direction: column;
+      align-items: flex-start;
+
+      i {
+        margin-bottom: 4px;
+      }
+    }
   }
 }
 </style>

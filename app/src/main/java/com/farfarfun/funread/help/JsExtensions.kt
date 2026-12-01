@@ -322,12 +322,18 @@ interface JsExtensions : JsEncodeUtils {
     fun downloadFile(url: String): String {
         rhinoContext.ensureActive()
         val analyzeUrl = AnalyzeUrl(url, source = getSource(), coroutineContext = context)
-        val type = analyzeUrl.type ?: UrlUtil.getSuffix(url)
+        val rawType = analyzeUrl.type ?: UrlUtil.getSuffix(url)
+        val type = rawType.replace(Regex("[^a-zA-Z0-9_-]"), "").ifEmpty { "bin" }
+        val cacheDir = File(FileUtils.getCachePath())
         val path = FileUtils.getPath(
-            File(FileUtils.getCachePath()),
+            cacheDir,
             "${MD5Utils.md5Encode16(url)}.${type}"
         )
         val file = File(path)
+        val canonicalCacheDir = cacheDir.canonicalPath + File.separator
+        if (!file.canonicalPath.startsWith(canonicalCacheDir)) {
+            throw SecurityException("非法路径")
+        }
         file.delete()
         analyzeUrl.getInputStream().use { iStream ->
             file.createFileReplace()
@@ -356,13 +362,20 @@ interface JsExtensions : JsEncodeUtils {
     )
     fun downloadFile(content: String, url: String): String {
         rhinoContext.ensureActive()
-        val type = AnalyzeUrl(url, source = getSource(), coroutineContext = context).type
+        val rawType = AnalyzeUrl(url, source = getSource(), coroutineContext = context).type
             ?: return ""
+        val type = rawType.replace(Regex("[^a-zA-Z0-9_-]"), "")
+        if (type.isEmpty()) return ""
+        val cacheDir = FileUtils.createFolderIfNotExist(FileUtils.getCachePath())
         val path = FileUtils.getPath(
-            FileUtils.createFolderIfNotExist(FileUtils.getCachePath()),
+            cacheDir,
             "${MD5Utils.md5Encode16(url)}.${type}"
         )
         val file = File(path)
+        val canonicalCacheDir = cacheDir.canonicalPath + File.separator
+        if (!file.canonicalPath.startsWith(canonicalCacheDir)) {
+            throw SecurityException("非法路径")
+        }
         file.createFileReplace()
         HexUtil.decodeHex(content).let {
             if (it.isNotEmpty()) {
@@ -564,15 +577,17 @@ interface JsExtensions : JsEncodeUtils {
      * @return File
      */
     fun getFile(path: String): File {
-        val cachePath = appCtx.externalCache.absolutePath
+        val cacheDir = appCtx.externalCache
+        val cachePath = cacheDir.absolutePath
         val aPath = if (path.startsWith(File.separator)) {
             cachePath + path
         } else {
             cachePath + File.separator + path
         }
         val file = File(aPath)
-        val safePath = appCtx.externalCache.parent!!
-        if (!file.canonicalPath.startsWith(safePath)) {
+        val safeDir = cacheDir.canonicalPath
+        val fileCanonicalPath = file.canonicalPath
+        if (fileCanonicalPath != safeDir && !fileCanonicalPath.startsWith(safeDir + File.separator)) {
             throw SecurityException("非法路径")
         }
         return file
@@ -979,7 +994,8 @@ interface JsExtensions : JsEncodeUtils {
     }
 
     fun androidId(): String {
-        return AppConst.androidId
+        val scopeKey = getSource()?.getKey() ?: "default"
+        return MD5Utils.md5Encode16("${AppConst.androidId}:$scopeKey")
     }
 
     fun openUrl(url: String) {

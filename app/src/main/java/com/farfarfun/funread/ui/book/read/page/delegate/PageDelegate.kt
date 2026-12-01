@@ -3,9 +3,9 @@ package com.farfarfun.funread.ui.book.read.page.delegate
 import android.content.Context
 import android.graphics.Canvas
 import android.view.MotionEvent
-import android.view.animation.LinearInterpolator
 import android.widget.Scroller
 import androidx.annotation.CallSuper
+import androidx.core.view.animation.PathInterpolatorCompat
 import com.google.android.material.snackbar.Snackbar
 import com.farfarfun.funread.R
 import com.farfarfun.funread.ui.book.read.page.PageView
@@ -37,7 +37,7 @@ abstract class PageDelegate(protected val readView: ReadView) {
     protected var viewHeight: Int = readView.height
 
     protected val scroller: Scroller by lazy {
-        Scroller(readView.context, LinearInterpolator())
+        Scroller(readView.context, PathInterpolatorCompat.create(0.22f, 1f, 0.36f, 1f))
     }
 
     private val snackBar: Snackbar by lazy {

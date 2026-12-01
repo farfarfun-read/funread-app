@@ -42,7 +42,7 @@ class AccentBgTextView @JvmOverloads constructor(
             .setPressedBgColor(ColorUtils.darkenColor(accentColor))
             .create()
         setTextColor(
-            if (ColorUtils.isColorLight(accentColor)) {
+            if (androidx.core.graphics.ColorUtils.calculateLuminance(accentColor) > 0.22) {
                 Color.BLACK
             } else {
                 Color.WHITE

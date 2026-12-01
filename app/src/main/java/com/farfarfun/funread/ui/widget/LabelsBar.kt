@@ -1,11 +1,16 @@
 package com.farfarfun.funread.ui.widget
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.farfarfun.funread.ui.widget.text.AccentBgTextView
+import androidx.appcompat.widget.AppCompatTextView
+import com.farfarfun.funread.R
+import com.farfarfun.funread.lib.theme.ThemeStore
+import com.farfarfun.funread.utils.ColorUtils
 import com.farfarfun.funread.utils.dpToPx
+import com.farfarfun.funread.utils.getCompatColor
 
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 class LabelsBar @JvmOverloads constructor(
@@ -38,12 +43,23 @@ class LabelsBar @JvmOverloads constructor(
     }
 
     fun addLabel(label: String) {
+        val accentColor = if (isInEditMode) {
+            context.getCompatColor(R.color.accent)
+        } else {
+            ThemeStore.accentColor(context)
+        }
         val tv = if (unUsedViews.isEmpty()) {
-            AccentBgTextView(context, null).apply {
-                setPadding(3.dpToPx(), 0, 3.dpToPx(), 0)
-                setRadius(2)
+            AppCompatTextView(context).apply {
+                setPadding(8.dpToPx(), 3.dpToPx(), 8.dpToPx(), 3.dpToPx())
+                includeFontPadding = false
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 8f.dpToPx()
+                    setColor(ColorUtils.withAlpha(accentColor, 0.14f))
+                }
+                setTextColor(accentColor)
                 val lp = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-                lp.setMargins(0, 0, 2.dpToPx(), 0)
+                lp.setMargins(0, 0, 6.dpToPx(), 0)
                 layoutParams = lp
                 text = label
                 maxLines = 1

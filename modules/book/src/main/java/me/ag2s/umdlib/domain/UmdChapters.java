@@ -30,6 +30,17 @@ public class UmdChapters {
     private final List<byte[]> titles = new ArrayList<>();
     public List<Integer> contentLengths = new ArrayList<>();
     public ByteArrayOutputStream contents = new ByteArrayOutputStream();
+    private byte[] cachedContentBytes;
+    private int cachedContentSize = -1;
+
+    private byte[] getAllContentBytes() {
+        int currentSize = contents.size();
+        if (cachedContentBytes == null || cachedContentSize != currentSize) {
+            cachedContentBytes = contents.toByteArray();
+            cachedContentSize = currentSize;
+        }
+        return cachedContentBytes;
+    }
 
     public void addTitle(String s) {
         titles.add(UmdUtils.stringToUnicodeBytes(s));
@@ -49,15 +60,13 @@ public class UmdChapters {
 
     public byte[] getContent(int index) {
         int st = contentLengths.get(index);
-        byte[] b = contents.toByteArray();
+        byte[] b = getAllContentBytes();
         int end = index + 1 < contentLengths.size() ? contentLengths.get(index + 1) : getTotalContentLen();
-        System.out.println("总长度:" + contents.size());
-        System.out.println("起始值:" + st);
-        System.out.println("结束值:" + end);
-        byte[] bAr = new byte[end - st];
-        System.arraycopy(b, st, bAr, 0, bAr.length);
+        int clampedStart = Math.max(0, Math.min(st, b.length));
+        int clampedEnd = Math.max(clampedStart, Math.min(end, b.length));
+        byte[] bAr = new byte[clampedEnd - clampedStart];
+        System.arraycopy(b, clampedStart, bAr, 0, bAr.length);
         return bAr;
-
     }
 
     public String getContentString(int index) {
@@ -200,6 +209,8 @@ public class UmdChapters {
         titles.clear();
         contentLengths.clear();
         contents.reset();
+        cachedContentBytes = null;
+        cachedContentSize = -1;
     }
 
     public int getTotalContentLen() {

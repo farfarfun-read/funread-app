@@ -187,8 +187,8 @@ object CacheBook {
             return count
         }
 
-    val successDownloadSet = linkedSetOf<String>()
-    val errorDownloadMap = hashMapOf<String, Int>()
+    val successDownloadSet: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    val errorDownloadMap = ConcurrentHashMap<String, Int>()
 
     class CacheBookModel(var bookSource: BookSource, var book: Book) {
 
@@ -389,10 +389,10 @@ object CacheBook {
                 ReadBook.downloadedChapters.add(chapter.index)
                 ReadBook.downloadFailChapters.remove(chapter.index)
                 return content
+            } catch (e: CancellationException) {
+                onCancel(chapter.index)
+                throw e
             } catch (e: Exception) {
-                if (e is CancellationException) {
-                    onCancel(chapter.index)
-                }
                 onError(chapter, e)
                 ReadBook.downloadFailChapters[chapter.index] =
                     (ReadBook.downloadFailChapters[chapter.index] ?: 0) + 1

@@ -1,5 +1,6 @@
 package com.farfarfun.funread.help.glide
 
+import androidx.collection.LruCache
 import com.bumptech.glide.Priority
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.HttpException
@@ -50,11 +51,15 @@ class OkHttpStreamFetcher(
     private var call: Call? = null
 
     companion object {
-        private val failUrl = hashSetOf<String>()
+        private val failUrl = LruCache<String, Boolean>(512)
+
+        fun clearFailUrls() {
+            failUrl.evictAll()
+        }
     }
 
     override fun loadData(priority: Priority, callback: DataFetcher.DataCallback<in InputStream>) {
-        if (failUrl.contains(url.toStringUrl())) {
+        if (failUrl[url.toStringUrl()] == true) {
             callback.onLoadFailed(NoStackTraceException("跳过加载失败的图片"))
             return
         }
@@ -116,7 +121,7 @@ class OkHttpStreamFetcher(
         responseBody = response.body
         if (!response.isSuccessful) {
             if (!manga) {
-                failUrl.add(url.toStringUrl())
+                failUrl.put(url.toStringUrl(), true)
             }
             callback?.onLoadFailed(HttpException(response.message, response.code))
             return
@@ -143,13 +148,15 @@ class OkHttpStreamFetcher(
                 }
             }
             onStreamReady(decodeResult)
+        }.onError {
+            callback?.onLoadFailed(it as? Exception ?: IOException(it))
         }
     }
 
     private fun onStreamReady(inputStream: InputStream?) {
         if (inputStream == null) {
             if (!manga) {
-                failUrl.add(url.toStringUrl())
+                failUrl.put(url.toStringUrl(), true)
             }
             callback?.onLoadFailed(NoStackTraceException("封面二次解密失败"))
         } else {

@@ -190,9 +190,11 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
         if (book.isLocal) {
             kotlin.runCatching {
                 LocalBook.getChapterList(book).let {
-                    appDb.bookChapterDao.delByBook(book.bookUrl)
-                    appDb.bookChapterDao.insert(*it.toTypedArray())
-                    appDb.bookDao.update(book)
+                    appDb.runInTransaction {
+                        appDb.bookChapterDao.delByBook(book.bookUrl)
+                        appDb.bookChapterDao.insert(*it.toTypedArray())
+                        appDb.bookDao.update(book)
+                    }
                     ReadBook.onChapterListUpdated(book)
                 }
                 return true
@@ -215,13 +217,19 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
                 WebBook.getChapterListAwait(it, book, true)
                     .onSuccess { cList ->
                         if (oldBook.bookUrl == book.bookUrl) {
-                            appDb.bookDao.update(book)
+                            appDb.runInTransaction {
+                                appDb.bookDao.update(book)
+                                appDb.bookChapterDao.delByBook(oldBook.bookUrl)
+                                appDb.bookChapterDao.insert(*cList.toTypedArray())
+                            }
                         } else {
-                            appDb.bookDao.replace(oldBook, book)
+                            appDb.runInTransaction {
+                                appDb.bookDao.replace(oldBook, book)
+                                appDb.bookChapterDao.delByBook(oldBook.bookUrl)
+                                appDb.bookChapterDao.insert(*cList.toTypedArray())
+                            }
                             BookHelp.updateCacheFolder(oldBook, book)
                         }
-                        appDb.bookChapterDao.delByBook(oldBook.bookUrl)
-                        appDb.bookChapterDao.insert(*cList.toTypedArray())
                         ReadBook.onChapterListUpdated(book)
                         return true
                     }.onFailure {

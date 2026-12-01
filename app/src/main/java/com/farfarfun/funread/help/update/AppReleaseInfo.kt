@@ -61,6 +61,8 @@ fun selectPreferredAbi(supportedAbis: List<String>): String {
     return "universal"
 }
 
+private val DEBUG_SUFFIX_REGEX = Regex("(?i)[._-]?debug$")
+
 /**
  * Normalize a version string by removing leading `v`/`V` and trailing build/debug suffixes.
  */
@@ -68,7 +70,7 @@ internal fun normalizeVersionCore(raw: String): String {
     return raw.trim()
         .removePrefix("v")
         .removePrefix("V")
-        .replace(Regex("(?i)[._-]?debug$"), "")
+        .replace(DEBUG_SUFFIX_REGEX, "")
         .trim()
 }
 

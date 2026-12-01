@@ -85,6 +85,8 @@ class ReadMenu @JvmOverloads constructor(
     } else {
         context.bottomBackground
     }
+    val menuBgColor: Int
+        get() = bgColor
     private var textColor: Int = if (immersiveMenu) {
         ReadBookConfig.durConfig.curTextColor()
     } else {
@@ -184,8 +186,8 @@ class ReadMenu @JvmOverloads constructor(
             tvChapterUrl.setTextColor(textColor)
         }
         val brightnessBackground = GradientDrawable()
-        brightnessBackground.cornerRadius = 5F.dpToPx()
-        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.5f))
+        brightnessBackground.cornerRadius = 16F.dpToPx()
+        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.85f))
         llBrightness.background = brightnessBackground
         if (AppConfig.isEInkMode) {
             titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)

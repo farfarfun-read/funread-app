@@ -299,7 +299,7 @@ data class Book(
     }
 
     fun addDelTag(tag: Long) {
-        config.delTag = config.delTag and tag
+        config.delTag = config.delTag or tag
     }
 
     fun removeDelTag(tag: Long) {
@@ -365,10 +365,12 @@ data class Book(
     }
 
     fun save() {
-        if (appDb.bookDao.has(bookUrl)) {
-            appDb.bookDao.update(this)
-        } else {
-            appDb.bookDao.insert(this)
+        appDb.runInTransaction {
+            if (appDb.bookDao.has(bookUrl)) {
+                appDb.bookDao.update(this)
+            } else {
+                appDb.bookDao.insert(this)
+            }
         }
     }
 

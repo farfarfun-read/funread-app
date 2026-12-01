@@ -72,8 +72,8 @@ open class InterfaceImplementor(private val engine: Invocable) {
     }
 
     @Throws(ScriptException::class)
-    protected fun convertArguments(method: Method?, args: Array<Any>): Array<Any> {
-        return args
+    protected fun convertArguments(method: Method?, args: Array<Any?>?): Array<Any?> {
+        return args ?: emptyArray()
     }
 
     private inner class InterfaceImplementorInvocationHandler(
@@ -82,7 +82,7 @@ open class InterfaceImplementor(private val engine: Invocable) {
     ) : InvocationHandler {
 
         @Throws(Throwable::class)
-        override fun invoke(proxy: Any, method: Method, args: Array<Any>): Any? {
+        override fun invoke(proxy: Any, method: Method, args: Array<Any?>?): Any? {
             val finalArgs = convertArguments(method, args)
             val result = AccessController.doPrivileged(PrivilegedExceptionAction {
                 if (obj == null) engine.invokeFunction(method.name, *finalArgs)

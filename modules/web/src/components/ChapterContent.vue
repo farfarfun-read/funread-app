@@ -1,5 +1,12 @@
 <template>
-  <div class="title" data-chapterpos="0" ref="titleRef">{{ title }}</div>
+  <div
+    class="title"
+    data-chapterpos="0"
+    ref="titleRef"
+    :style="{ fontFamily, fontSize: titleFontSize }"
+  >
+    {{ title }}
+  </div>
   <div
     v-for="(para, index) in contents"
     :key="index"
@@ -13,7 +20,20 @@
       @error.once="proxyImage"
       loading="lazy"
     />
-    <p v-else :style="{ fontFamily, fontSize }" v-html="replaceImage(para)" @error.capture="handleImgLoadError" />
+    <p v-else :style="{ fontFamily, fontSize }">
+      <template
+        v-for="(segment, segIndex) in parseParagraphSegments(para)"
+        :key="segIndex"
+      >
+        <img
+          v-if="segment.type === 'img'"
+          :src="segment.src"
+          @error.once="proxyImage"
+          loading="lazy"
+        />
+        <template v-else>{{ segment.text }}</template>
+      </template>
+    </p>
   </div>
 </template>
 
@@ -26,6 +46,7 @@ import type { webReadConfig } from '@/web'
 const store = useBookStore()
 const readWidth = computed(() => store.config.readWidth)
 const _fontSize = computed(() => store.config.fontSize)
+const titleFontSize = computed(() => Math.round(store.config.fontSize * 1.35) + 'px')
 const bookUrl = computed(() => store.readingBook.bookUrl)
 
 const props = defineProps<{
@@ -39,62 +60,58 @@ const props = defineProps<{
 
 const imgPattern = /<img[^>]*src=['"]([^'"]*(?:['"][^>]+\})?)['"][^>]*>/g
 
-const replaceImage = (content: string) => {
-  return content.replace(imgPattern, (match, src) => {
-    if (isFunReadUrl(src)) {
-      const proxySrc = API.getProxyImageUrl(
-        bookUrl.value,
-        src,
-        _fontSize.value * 2,
-      )
-      return match.replace(src, proxySrc)
+type ParagraphSegment =
+  | { type: 'text'; text: string }
+  | { type: 'img'; src: string }
+
+const sanitizeImageUrl = (rawSrc: string): string => {
+  const trimmed = rawSrc.trim()
+  if (/^\s*(javascript|vbscript|data:text\/html):/i.test(trimmed)) {
+    return ''
+  }
+  if (isFunReadUrl(trimmed)) {
+    return API.getProxyImageUrl(bookUrl.value, trimmed, _fontSize.value * 2)
+  }
+  return trimmed
+}
+
+const parseParagraphSegments = (content: string): ParagraphSegment[] => {
+  const segments: ParagraphSegment[] = []
+  const text = String(content)
+  const regex = new RegExp(imgPattern.source, 'g')
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({ type: 'text', text: text.slice(lastIndex, match.index) })
     }
-    return match
-  })
+    const safeSrc = sanitizeImageUrl(match[1] ?? '')
+    if (safeSrc) {
+      segments.push({ type: 'img', src: safeSrc })
+    }
+    lastIndex = regex.lastIndex
+  }
+  if (lastIndex < text.length) {
+    segments.push({ type: 'text', text: text.slice(lastIndex) })
+  }
+  return segments
 }
 
 const getImageSrc = (content: string) => {
-  const imgPattern = /<img[^>]*src=['"]([^'"]*(?:['"][^>]+\})?)['"][^>]*>/
-  const src = content.match(imgPattern)![1] //reg tested in template
+  const singleImgPattern = /<img[^>]*src=['"]([^'"]*(?:['"][^>]+\})?)['"][^>]*>/
+  const src = content.match(singleImgPattern)?.[1] ?? ''
+  if (/^\s*(javascript|vbscript|data:text\/html):/i.test(src)) return ''
   if (isFunReadUrl(src))
-    return API.getProxyImageUrl(
-      bookUrl.value,
-      src,
-      readWidth.value,
-    )
+    return API.getProxyImageUrl(bookUrl.value, src, readWidth.value)
   return src
 }
 const proxyImage = (event: Event) => {
-  /* 获取IMG标签原始的src
-    <img src="/test" />
-    假设location.href = http://example.com
-    event.target.src 返回 http://example.com/test
-    (event.target as HTMLImageElement)?.getAttribute("src")  返回/test
-  */
-  const src = (event.target as HTMLImageElement)?.getAttribute("src")
-  if (src != null && src.length > 0) {
-    (event.target as HTMLImageElement).src = API.getProxyImageUrl(
-      bookUrl.value,
-      src,
-      readWidth.value,
-    )
-  }
-}
-
-/**
- * 处理传入的IMG标签错误事件，自动替换图片的代理链接
- */
-const handleImgLoadError = (event: Event) => {
-  if ((event.target as HTMLElement)?.tagName === "IMG") {
-    console.log("[ChapterContent]: IMG Load Error, replace src:",
-      (event.target as HTMLImageElement)?.getAttribute("src"), "=>",
-      API.getProxyImageUrl(
-        bookUrl.value,
-        (event.target as HTMLImageElement)?.getAttribute("src") ?? "",
-        readWidth.value,
-      )
-    )
-    proxyImage(event)
+  const img = event.target as HTMLImageElement | null
+  const src = img?.getAttribute('src')
+  if (!img || !src) return
+  const proxySrc = API.getProxyImageUrl(bookUrl.value, src, readWidth.value)
+  if (proxySrc !== src) {
+    img.src = proxySrc
   }
 }
 
@@ -161,30 +178,34 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .title {
-  margin-bottom: 57px;
-  font:
-    24px / 32px PingFangSC-Regular,
-    HelveticaNeue-Light,
-    'Helvetica Neue Light',
-    'Microsoft YaHei',
-    sans-serif;
+  margin-bottom: 1.75em;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 p {
   display: block;
   word-wrap: break-word;
-  /*   word-break: break-all; */
+  text-align: justify;
+  text-justify: inter-ideograph;
   letter-spacing: calc(v-bind('props.spacing.letter') * 1em);
   line-height: calc(1 + v-bind('props.spacing.line'));
   margin: calc(v-bind('props.spacing.paragraph') * 1em) 0;
 
   :deep(img) {
     height: 1em;
+    vertical-align: middle;
   }
 }
 
 .full {
   display: block;
-  width: 100%;
+  max-width: 100%;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  margin: 1.2em auto;
 }
 </style>

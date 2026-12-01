@@ -1,9 +1,12 @@
 package com.farfarfun.funread.base
 
+import android.app.Notification
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.annotation.CallSuper
+import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.farfarfun.funread.R
@@ -82,6 +85,15 @@ abstract class BaseService : LifecycleService() {
      */
     open fun startForegroundNotification() {
 
+    }
+
+    protected fun startDataSyncForeground(id: Int, notification: Notification) {
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, id, notification, fgsType)
     }
 
     /**

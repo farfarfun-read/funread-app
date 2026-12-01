@@ -8,6 +8,9 @@ class WebSocketServer(port: Int) : NanoWSD(port) {
 
     override fun openWebSocket(handshake: IHTTPSession): WebSocket? {
         WebService.serve()
+        if (!HttpServer.isAllowedOrigin(handshake.headers["origin"], handshake.headers["host"])) {
+            return null
+        }
         return when (handshake.uri) {
             "/bookSourceDebug" -> {
                 BookSourceDebugWebSocket(handshake)

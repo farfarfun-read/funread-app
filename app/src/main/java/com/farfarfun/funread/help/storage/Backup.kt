@@ -148,12 +148,9 @@ object Backup {
         writeListToJson(appDb.keyboardAssistsDao.all, "keyboardAssists.json", backupPath)
         writeListToJson(appDb.dictRuleDao.all, "dictRule.json", backupPath)
         GSON.toJson(appDb.serverDao.all).let { json ->
-            aes.runCatching {
-                encryptBase64(json)
-            }.getOrDefault(json).let {
-                FileUtils.createFileIfNotExist(backupPath + File.separator + "servers.json")
-                    .writeText(it)
-            }
+            val encrypted = aes.encryptBase64(json)
+            FileUtils.createFileIfNotExist(backupPath + File.separator + "servers.json")
+                .writeText(encrypted)
         }
         currentCoroutineContext().ensureActive()
         GSON.toJson(ReadBookConfig.configList).let {
@@ -183,9 +180,7 @@ object Backup {
                 if (BackupConfig.keyIsNotIgnore(key)) {
                     when (key) {
                         PreferKey.webDavPassword -> {
-                            edit.putString(key, aes.runCatching {
-                                encryptBase64(value.toString())
-                            }.getOrDefault(value.toString()))
+                            edit.putString(key, aes.encryptBase64(value.toString()))
                         }
 
                         else -> when (value) {

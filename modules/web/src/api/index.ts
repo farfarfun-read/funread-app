@@ -9,14 +9,11 @@ import API, {
 import ajax from './axios'
 import { validatorHttpUrl } from '@/utils/utils'
 
-import { createApp } from 'vue'
-import App from '@/App.vue'
 import store, { useConnectionStore } from '@/store'
 
-createApp(App).use(store)
-const connectionStore = useConnectionStore()
+const connectionStore = useConnectionStore(store)
 
-const FunReadApiResponseKeys: string[] = Array.of('isSuccess', 'errorMsg')
+const FunReadApiResponseKeys: readonly string[] = ['isSuccess', 'errorMsg']
 
 const notification = ElMessage
 /** Axios.Interceptor: check if resp is FunReadApiResponse*/
@@ -28,7 +25,7 @@ const responseCheckInterceptor = (resp: AxiosResponse) => {
     for (const key of FunReadApiResponseKeys) {
       if (!(key in data)) {
         isFunReadApiResponse = false
-        FunReadApiResponseKeys.length = 0
+        break
       }
     }
     if ((data as FunReadApiResponse<unknown>).isSuccess === true) {

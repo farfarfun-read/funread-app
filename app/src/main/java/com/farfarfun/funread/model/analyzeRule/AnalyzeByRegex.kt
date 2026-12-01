@@ -1,14 +1,23 @@
 package com.farfarfun.funread.model.analyzeRule
 
 import androidx.annotation.Keep
+import androidx.collection.LruCache
 import java.util.regex.Pattern
 
 @Keep
 object AnalyzeByRegex {
 
+    private val patternCache = LruCache<String, Pattern>(128)
+
+    private fun compilePattern(regex: String): Pattern {
+        return patternCache[regex] ?: Pattern.compile(regex).also {
+            patternCache.put(regex, it)
+        }
+    }
+
     fun getElement(res: String, regs: Array<String>, index: Int = 0): List<String>? {
         var vIndex = index
-        val resM = Pattern.compile(regs[vIndex]).matcher(res)
+        val resM = compilePattern(regs[vIndex]).matcher(res)
         if (!resM.find()) {
             return null
         }
@@ -17,7 +26,7 @@ object AnalyzeByRegex {
             // 新建容器
             val info = arrayListOf<String>()
             for (groupIndex in 0..resM.groupCount()) {
-                info.add(resM.group(groupIndex)!!)
+                info.add(resM.group(groupIndex) ?: "")
             }
             info
         } else {
@@ -31,7 +40,7 @@ object AnalyzeByRegex {
 
     fun getElements(res: String, regs: Array<String>, index: Int = 0): List<List<String>> {
         var vIndex = index
-        val resM = Pattern.compile(regs[vIndex]).matcher(res)
+        val resM = compilePattern(regs[vIndex]).matcher(res)
         if (!resM.find()) {
             return arrayListOf()
         }

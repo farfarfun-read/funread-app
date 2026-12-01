@@ -428,11 +428,15 @@ object LocalBook {
             val defaultBookTreeUri = AppConfig.defaultBookTreeUri
             if (defaultBookTreeUri.isNullOrBlank()) throw NoBooksDirException()
             val treeUri = Uri.parse(defaultBookTreeUri)
+            val safeFileName = File(fileName).name
+            if (safeFileName.isBlank() || safeFileName == "." || safeFileName == "..") {
+                throw SecurityException("非法文件名")
+            }
             return if (treeUri.isContentScheme()) {
                 val treeDoc = DocumentFile.fromTreeUri(appCtx, treeUri)
-                var doc = treeDoc!!.findFile(fileName)
+                var doc = treeDoc!!.findFile(safeFileName)
                 if (doc == null) {
-                    doc = treeDoc.createFile(FileUtils.getMimeType(fileName), fileName)
+                    doc = treeDoc.createFile(FileUtils.getMimeType(safeFileName), safeFileName)
                         ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
                 }
                 appCtx.contentResolver.openOutputStream(doc.uri)!!.use { oStream ->
@@ -442,7 +446,11 @@ object LocalBook {
             } else {
                 try {
                     val treeFile = File(treeUri.path!!)
-                    val file = treeFile.getFile(fileName)
+                    val file = File(treeFile, safeFileName)
+                    val canonicalRoot = treeFile.canonicalPath + File.separator
+                    if (!file.canonicalPath.startsWith(canonicalRoot)) {
+                        throw SecurityException("非法文件路径")
+                    }
                     FileOutputStream(file).use { oStream ->
                         it.copyTo(oStream)
                     }

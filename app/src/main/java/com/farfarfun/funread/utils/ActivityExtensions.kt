@@ -128,11 +128,12 @@ fun Activity.setLightStatusBar(isLightBar: Boolean) {
                 )
             }
         }
-    }
-    @Suppress("DEPRECATION")
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        @Suppress("DEPRECATION")
         val decorView = window.decorView
+        @Suppress("DEPRECATION")
         val systemUiVisibility = decorView.systemUiVisibility
+        @Suppress("DEPRECATION")
         if (isLightBar) {
             decorView.systemUiVisibility =
                 systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
@@ -149,7 +150,9 @@ fun Activity.setLightStatusBar(isLightBar: Boolean) {
 @Suppress("DEPRECATION")
 fun Activity.setNavigationBarColorAuto(@ColorInt color: Int) {
     val isLightBor = ColorUtils.isColorLight(color)
-    window.navigationBarColor = color
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+        window.navigationBarColor = color
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.insetsController?.let {
             if (isLightBor) {
@@ -164,9 +167,7 @@ fun Activity.setNavigationBarColorAuto(@ColorInt color: Int) {
                 )
             }
         }
-    }
-    @Suppress("DEPRECATION")
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val decorView = window.decorView
         var systemUiVisibility = decorView.systemUiVisibility
         systemUiVisibility = if (isLightBor) {

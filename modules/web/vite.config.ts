@@ -1,8 +1,6 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import Icons from "unplugin-icons/vite";
-import IconsResolver from "unplugin-icons/resolver";
 import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
 import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
@@ -19,25 +17,12 @@ export default defineConfig(({ mode }) => {
         eslintrc: {
           //enabled: true,
         },
-        resolvers: [
-          ElementPlusResolver(),
-          IconsResolver({
-            prefix: "Icon",
-          }),
-        ],
+        resolvers: [ElementPlusResolver()],
         dts: "./src/auto-imports.d.ts",
       }),
       Components({
-        resolvers: [
-          ElementPlusResolver(),
-          IconsResolver({
-            enabledCollections: ["ep"],
-          }),
-        ],
+        resolvers: [ElementPlusResolver()],
         dts: "./src/components.d.ts",
-      }),
-      Icons({
-        autoInstall: true,
       }),
     ],
     base: mode === "development" ? "/" : "./",
@@ -58,9 +43,22 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: (id) => {
-            if (id.includes("node_modules")) {
-              return "vendor";
+            if (!id.includes("node_modules")) return;
+            if (id.includes("element-plus") || id.includes("@element-plus")) {
+              return "element-plus";
             }
+            if (
+              id.includes("/vue/") ||
+              id.includes("/@vue/") ||
+              id.includes("/vue-router/") ||
+              id.includes("/pinia/")
+            ) {
+              return "vue-vendor";
+            }
+            if (id.includes("/axios/")) {
+              return "axios";
+            }
+            return "vendor";
           },
         },
       },

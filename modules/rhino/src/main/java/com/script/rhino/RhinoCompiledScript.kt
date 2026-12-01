@@ -29,6 +29,7 @@ import com.script.ScriptEngine
 import com.script.ScriptException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import org.mozilla.javascript.Context
 import org.mozilla.javascript.ContinuationPending
@@ -57,6 +58,7 @@ internal class RhinoCompiledScript(
     override fun eval(scope: Scriptable, coroutineContext: CoroutineContext?): Any? {
         val cx = Context.enter() as RhinoContext
         val previousCoroutineContext = cx.coroutineContext
+        val previousAllowScriptRun = cx.allowScriptRun
         if (coroutineContext != null && coroutineContext[Job] != null) {
             cx.coroutineContext = coroutineContext
         }
@@ -79,7 +81,7 @@ internal class RhinoCompiledScript(
             throw se
         } finally {
             cx.coroutineContext = previousCoroutineContext
-            cx.allowScriptRun = false
+            cx.allowScriptRun = previousAllowScriptRun
             cx.recursiveCount--
             Context.exit()
         }
@@ -87,9 +89,15 @@ internal class RhinoCompiledScript(
     }
 
     override suspend fun evalSuspend(scope: Scriptable): Any? {
-        val cx = Context.enter() as RhinoContext
         var ret: Any?
         withContext(VMBridgeReflect.contextLocal.asContextElement()) {
+            val cx = Context.enter() as RhinoContext
+            val previousCoroutineContext = cx.coroutineContext
+            val previousAllowScriptRun = cx.allowScriptRun
+            val activeCoroutineContext = currentCoroutineContext()
+            if (activeCoroutineContext[Job] != null) {
+                cx.coroutineContext = activeCoroutineContext
+            }
             cx.allowScriptRun = true
             cx.recursiveCount++
             try {
@@ -124,7 +132,8 @@ internal class RhinoCompiledScript(
             } catch (var14: IOException) {
                 throw ScriptException(var14)
             } finally {
-                cx.allowScriptRun = false
+                cx.coroutineContext = previousCoroutineContext
+                cx.allowScriptRun = previousAllowScriptRun
                 cx.recursiveCount--
                 Context.exit()
             }

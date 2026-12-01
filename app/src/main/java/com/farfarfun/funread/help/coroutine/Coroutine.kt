@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -50,14 +52,22 @@ class Coroutine<T>(
     }
 
     private val job: Job
+    private val cancelCallbackInvoked = AtomicBoolean(false)
 
+    @Volatile
     private var start: VoidCallback? = null
+    @Volatile
     private var success: Callback<T>? = null
+    @Volatile
     private var error: Callback<Throwable>? = null
+    @Volatile
     private var finally: VoidCallback? = null
+    @Volatile
     private var cancel: VoidCallback? = null
 
+    @Volatile
     private var timeMillis: Long? = null
+    @Volatile
     private var errorReturn: Result<T>? = null
 
     val isCancelled: Boolean
@@ -146,13 +156,15 @@ class Coroutine<T>(
         if (!job.isCancelled) {
             job.cancel(cause)
         }
-        cancel?.let {
-            DEFAULT.launch(executeContext) {
-                if (null == it.context) {
-                    it.block.invoke(this)
-                } else {
-                    withContext(it.context) {
+        if (cancelCallbackInvoked.compareAndSet(false, true)) {
+            cancel?.let {
+                DEFAULT.launch(executeContext) {
+                    if (null == it.context) {
                         it.block.invoke(this)
+                    } else {
+                        withContext(it.context) {
+                            it.block.invoke(this)
+                        }
                     }
                 }
             }
@@ -180,6 +192,9 @@ class Coroutine<T>(
                 ensureActive()
                 success?.let { dispatchCallback(this, value, it) }
             } catch (e: Throwable) {
+                if (e is CancellationException && e !is TimeoutCancellationException) {
+                    throw e
+                }
                 e.printOnDebug()
                 val consume: Boolean = errorReturn?.value?.let { value ->
                     success?.let { dispatchCallback(this, value, it) }

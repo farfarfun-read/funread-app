@@ -6,7 +6,7 @@ import cn.hutool.core.net.URLDecoder
 import com.farfarfun.funread.constant.AppLog
 import com.farfarfun.funread.exception.NoStackTraceException
 import com.farfarfun.funread.help.http.newCallResponse
-import com.farfarfun.funread.help.http.okHttpClient
+import com.farfarfun.funread.help.http.strictOkHttpClient
 import com.farfarfun.funread.help.http.text
 import com.farfarfun.funread.model.analyzeRule.AnalyzeUrl
 import com.farfarfun.funread.model.analyzeRule.CustomUrl
@@ -91,9 +91,10 @@ open class WebDav(
         }.getOrNull()
     }
     private val webDavClient by lazy {
+        val expectsHttps = url.protocol.equals("https", true) || url.protocol.equals("davs", true)
         val authInterceptor = Interceptor { chain ->
             var request = chain.request()
-            if (request.url.host.equals(host, true)) {
+            if (request.url.host.equals(host, true) && (!expectsHttps || request.url.isHttps)) {
                 request = request
                     .newBuilder()
                     .header(authorization.name, authorization.data)
@@ -101,8 +102,9 @@ open class WebDav(
             }
             chain.proceed(request)
         }
-        okHttpClient.newBuilder().run {
+        strictOkHttpClient.newBuilder().run {
             callTimeout(0, TimeUnit.SECONDS)
+            followSslRedirects(false)
             interceptors().add(0, authInterceptor)
             addNetworkInterceptor(authInterceptor)
             build()

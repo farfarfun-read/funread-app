@@ -2,13 +2,14 @@ body {
   padding: 0;
   margin: 0;
   height: 100vh;
+  background-color: var(--fr-bg);
 }
 
 #app {
-  font-family: 'Avenir', Helvetica, Arial, sans-serif;
+  font-family: var(--fr-font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #2c3e50;
+  color: var(--fr-text-primary);
   margin: 0;
   height: 100%;
 }

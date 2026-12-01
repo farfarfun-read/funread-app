@@ -129,6 +129,7 @@ internal class ExternalScriptable @JvmOverloads constructor(
         }
     }
 
+    @Synchronized
     override fun delete(index: Int) {
         indexedProps.remove(index)
     }

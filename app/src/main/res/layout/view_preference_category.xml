@@ -9,23 +9,27 @@
     <View
         android:id="@+id/preference_divider_above"
         android:layout_width="match_parent"
-        android:layout_height="8dp" />
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp" />
 
     <TextView
         android:id="@+id/preference_title"
-        android:paddingTop="16dp"
-        android:paddingBottom="8dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="6dp"
         android:background="@drawable/bg_prefs_color"
-        android:paddingLeft="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/accent"
+        android:textSize="13sp"
+        android:textStyle="bold"
         tools:ignore="RtlHardcoded,RtlSymmetry" />
 
     <View
         android:id="@+id/preference_divider_below"
         android:layout_width="match_parent"
         android:visibility="gone"
-        android:layout_height="8dp" />
+        android:layout_height="1dp" />
 
 </LinearLayout>

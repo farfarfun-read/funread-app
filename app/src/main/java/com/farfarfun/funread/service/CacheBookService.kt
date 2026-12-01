@@ -181,7 +181,7 @@ class CacheBookService : BaseService() {
     override fun startForegroundNotification() {
         notificationBuilder.setContentText(notificationContent)
         val notification = notificationBuilder.build()
-        startForeground(NotificationId.CacheBookService, notification)
+        startDataSyncForeground(NotificationId.CacheBookService, notification)
     }
 
 }

@@ -3,8 +3,13 @@
     <color name="funread_primary">#2435C8</color>
     <color name="funread_primary_dark">#172089</color>
     <color name="funread_accent">#105FFA</color>
+    <color name="funread_bg_day">#F6F7FB</color>
+    <color name="funread_bottom_bg_day">#ECEFF8</color>
     <color name="funread_primary_night">#1E2640</color>
+    <color name="funread_primary_dark_night">#14192C</color>
     <color name="funread_accent_night">#5E8BFF</color>
+    <color name="funread_bg_night">#161B29</color>
+    <color name="funread_bottom_bg_night">#1C2233</color>
     <color name="primary">@color/funread_primary</color>
     <color name="primaryDark">@color/funread_primary_dark</color>
     <color name="accent">@color/funread_accent</color>
@@ -20,9 +25,9 @@
 
     <color name="night_mask">#00000000</color>
 
-    <color name="background">@color/md_grey_50</color>
-    <color name="background_card">@color/md_grey_100</color>
-    <color name="background_menu">@color/md_grey_200</color>
+    <color name="background">@color/funread_bg_day</color>
+    <color name="background_card">#FFFFFF</color>
+    <color name="background_menu">#FFFFFF</color>
     <color name="background_prefs">#7fffffff</color>
 
     <color name="transparent">#00000000</color>
@@ -42,8 +47,8 @@
     <color name="tv_btn_press_black">#adadad</color>
 
     <color name="primaryText">#de000000</color>
-    <color name="secondaryText">#8a000000</color>
-    <color name="tv_text_summary">#8A2C2C2C</color>
+    <color name="secondaryText">#a6000000</color>
+    <color name="tv_text_summary">#616670</color>
     <color name="tv_text_book_detail">#dfdfdf</color>
     <color name="menu_color_default">#383838</color>
 
@@ -98,7 +103,7 @@
     <!--10%-->
     <color name="ate_switch_track_disabled_dark">#1AFFFFFF</color>
     <!--12%-->
-    <color name="ate_button_disabled_dark">#1F000000</color>
+    <color name="ate_button_disabled_dark">#1FFFFFFF</color>
     <!-- 30% -->
     <color name="ate_control_disabled_dark">#4DFFFFFF</color>
     <color name="ate_switch_track_normal_dark">#4DFFFFFF</color>

@@ -304,7 +304,7 @@ class SimulationPageDelegate(readView: ReadView) : HorizontalPageDelegate(readVi
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             canvas.clipPath(mPath1)
         } else {
-            canvas.clipPath(mPath1, Region.Op.INTERSECT)
+            canvas.clipPath(mPath1)
         }
 
         mPaint.colorFilter = mColorMatrixFilter
@@ -364,7 +364,7 @@ class SimulationPageDelegate(readView: ReadView) : HorizontalPageDelegate(readVi
         } else {
             canvas.clipPath(mPath0, Region.Op.XOR)
         }
-        canvas.clipPath(mPath1, Region.Op.INTERSECT)
+        canvas.clipPath(mPath1)
 
         var leftX: Int
         var rightX: Int
@@ -470,7 +470,7 @@ class SimulationPageDelegate(readView: ReadView) : HorizontalPageDelegate(readVi
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             canvas.clipPath(mPath1)
         } else {
-            canvas.clipPath(mPath1, Region.Op.INTERSECT)
+            canvas.clipPath(mPath1)
         }
         canvas.drawBitmap(bitmap, 0f, 0f, null)
         canvas.rotate(mDegrees, mBezierStart1.x, mBezierStart1.y)
@@ -609,5 +609,15 @@ class SimulationPageDelegate(readView: ReadView) : HorizontalPageDelegate(readVi
         crossP.x = (b2 - b1) / (a1 - a2)
         crossP.y = a1 * crossP.x + b1
         return crossP
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        curBitmap?.recycle()
+        curBitmap = null
+        prevBitmap?.recycle()
+        prevBitmap = null
+        nextBitmap?.recycle()
+        nextBitmap = null
     }
 }

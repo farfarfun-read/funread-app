@@ -44,25 +44,29 @@ public class EpubProcessorSupport {
         @Override
         public InputSource resolveEntity(String publicId, String systemId)
                 throws IOException {
+            if (systemId == null || systemId.isEmpty()) {
+                return new InputSource(new java.io.StringReader(""));
+            }
             String resourcePath;
-            if (systemId.startsWith("http:")) {
+            if (systemId.startsWith("http:") || systemId.startsWith("https:")) {
                 URL url = new URL(systemId);
                 resourcePath = "dtd/" + url.getHost() + url.getPath();
-                previousLocation = resourcePath
-                        .substring(0, resourcePath.lastIndexOf('/'));
+                int lastSlash = resourcePath.lastIndexOf('/');
+                previousLocation = lastSlash >= 0 ? resourcePath.substring(0, lastSlash) : "dtd";
             } else {
-                resourcePath =
-                        previousLocation + systemId.substring(systemId.lastIndexOf('/'));
+                int lastSlash = systemId.lastIndexOf('/');
+                String suffix = lastSlash >= 0 ? systemId.substring(lastSlash) : "/" + systemId;
+                resourcePath = (previousLocation != null ? previousLocation : "dtd") + suffix;
             }
 
-            if (Objects.requireNonNull(this.getClass().getClassLoader()).getResource(resourcePath) == null) {
-                throw new RuntimeException(
+            ClassLoader classLoader = EpubProcessorSupport.class.getClassLoader();
+            if (classLoader == null || classLoader.getResource(resourcePath) == null) {
+                throw new IOException(
                         "remote resource is not cached : [" + systemId
                                 + "] cannot continue");
             }
 
-            InputStream in = Objects.requireNonNull(EpubProcessorSupport.class.getClassLoader())
-                    .getResourceAsStream(resourcePath);
+            InputStream in = classLoader.getResourceAsStream(resourcePath);
             return new InputSource(in);
         }
     }
@@ -73,6 +77,15 @@ public class EpubProcessorSupport {
                 .newInstance();
         documentBuilderFactory.setNamespaceAware(true);
         documentBuilderFactory.setValidating(false);
+        documentBuilderFactory.setExpandEntityReferences(false);
+        try {
+            documentBuilderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        } catch (Exception ignored) {
+        }
+        try {
+            documentBuilderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        } catch (Exception ignored) {
+        }
     }
 
     public static XmlSerializer createXmlSerializer(OutputStream out)

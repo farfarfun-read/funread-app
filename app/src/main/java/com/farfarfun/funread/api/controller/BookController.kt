@@ -35,9 +35,6 @@ import java.util.concurrent.TimeUnit
 
 object BookController {
 
-    private lateinit var book: Book
-    private var bookSource: BookSource? = null
-    private var bookUrl: String = ""
     private val defaultCoverCache by lazy { WeakHashMap<Drawable, Bitmap>() }
 
     /**
@@ -63,13 +60,37 @@ object BookController {
             }
         }
 
+    private fun isAllowedCoverPath(coverPath: String?): Boolean {
+        if (coverPath.isNullOrBlank()) return false
+        val trimmed = coverPath.trim()
+        if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            return true
+        }
+        val targetFile = runCatching { File(trimmed).canonicalFile }.getOrNull() ?: return false
+        val allowedRoots = listOfNotNull(
+            appCtx.cacheDir,
+            appCtx.externalCacheDir,
+            appCtx.filesDir,
+            appCtx.getExternalFilesDir(null)
+        ).mapNotNull { runCatching { it.canonicalPath + File.separator }.getOrNull() }
+        if (allowedRoots.any { targetFile.path.startsWith(it) }) {
+            return true
+        }
+        return appDb.bookDao.all.any {
+            it.coverUrl == trimmed || it.customCoverUrl == trimmed
+        }
+    }
+
     /**
      * 获取封面
      */
     fun getCover(parameters: Map<String, List<String>>): ReturnData {
         val returnData = ReturnData()
         val coverPath = parameters["path"]?.firstOrNull()
-        val ftBitmap = ImageLoader.loadBitmap(appCtx, coverPath)
+        val safeCoverPath = if (isAllowedCoverPath(coverPath)) coverPath else null
+        val ftBitmap = ImageLoader.loadBitmap(appCtx, safeCoverPath)
             .override(84, 112)
             .centerCrop()
             .submit()
@@ -77,14 +98,16 @@ object BookController {
             returnData.setData(ftBitmap.get(3, TimeUnit.SECONDS))
         } catch (e: Exception) {
             try {
-                val defaultBitmap = defaultCoverCache.getOrPut(BookCover.defaultDrawable) {
-                    Glide.with(appCtx)
-                        .asBitmap()
-                        .load(BookCover.defaultDrawable.toBitmap())
-                        .override(84, 112)
-                        .centerCrop()
-                        .submit()
-                        .get()
+                val defaultBitmap = synchronized(defaultCoverCache) {
+                    defaultCoverCache.getOrPut(BookCover.defaultDrawable) {
+                        Glide.with(appCtx)
+                            .asBitmap()
+                            .load(BookCover.defaultDrawable.toBitmap())
+                            .override(84, 112)
+                            .centerCrop()
+                            .submit()
+                            .get()
+                    }
                 }
                 returnData.setData(defaultBitmap)
             } catch (e: Exception) {
@@ -102,13 +125,10 @@ object BookController {
             ?: return returnData.setErrorMsg("bookUrl为空")
         val src = parameters["path"]?.firstOrNull()
             ?: return returnData.setErrorMsg("图片链接为空")
-        val width = parameters["width"]?.firstOrNull()?.toInt() ?: 640
-        if (this.bookUrl != bookUrl) {
-            this.book = appDb.bookDao.getBook(bookUrl)
-                ?: return returnData.setErrorMsg("bookUrl不对")
-            this.bookSource = appDb.bookSourceDao.getBookSource(book.origin)
-        }
-        this.bookUrl = bookUrl
+        val width = parameters["width"]?.firstOrNull()?.toIntOrNull()?.coerceIn(1, 4096) ?: 640
+        val book = appDb.bookDao.getBook(bookUrl)
+            ?: return returnData.setErrorMsg("bookUrl不对")
+        val bookSource = appDb.bookSourceDao.getBookSource(book.origin)
         val bitmap = runBlocking {
             ImageProvider.cacheImage(book, src, bookSource)
             ImageProvider.getImage(book, src, width)
@@ -130,9 +150,11 @@ object BookController {
                 ?: return returnData.setErrorMsg("未在数据库找到对应书籍，请先添加")
             if (book.isLocal) {
                 val toc = LocalBook.getChapterList(book)
-                appDb.bookChapterDao.delByBook(book.bookUrl)
-                appDb.bookChapterDao.insert(*toc.toTypedArray())
-                appDb.bookDao.update(book)
+                appDb.runInTransaction {
+                    appDb.bookChapterDao.delByBook(book.bookUrl)
+                    appDb.bookChapterDao.insert(*toc.toTypedArray())
+                    appDb.bookDao.update(book)
+                }
                 return returnData.setData(toc)
             } else {
                 val bookSource = appDb.bookSourceDao.getBookSource(book.origin)
@@ -143,9 +165,11 @@ object BookController {
                     }
                     WebBook.getChapterListAwait(bookSource, book).getOrThrow()
                 }
-                appDb.bookChapterDao.delByBook(book.bookUrl)
-                appDb.bookChapterDao.insert(*toc.toTypedArray())
-                appDb.bookDao.update(book)
+                appDb.runInTransaction {
+                    appDb.bookChapterDao.delByBook(book.bookUrl)
+                    appDb.bookChapterDao.insert(*toc.toTypedArray())
+                    appDb.bookDao.update(book)
+                }
                 return returnData.setData(toc)
             }
         } catch (e: Exception) {
@@ -174,7 +198,7 @@ object BookController {
      */
     fun getBookContent(parameters: Map<String, List<String>>): ReturnData {
         val bookUrl = parameters["url"]?.firstOrNull()
-        val index = parameters["index"]?.firstOrNull()?.toInt()
+        val index = parameters["index"]?.firstOrNull()?.toIntOrNull()
         val returnData = ReturnData()
         if (bookUrl.isNullOrEmpty()) {
             return returnData.setErrorMsg("参数url不能为空，请指定书籍地址")
@@ -186,8 +210,8 @@ object BookController {
         val chapter = runBlocking {
             var chapter = appDb.bookChapterDao.getChapter(bookUrl, index)
             var wait = 0
-            while (chapter == null && wait < 30) {
-                delay(1000)
+            while (chapter == null && wait < 10) {
+                delay(500)
                 chapter = appDb.bookChapterDao.getChapter(bookUrl, index)
                 wait++
             }
@@ -217,7 +241,7 @@ object BookController {
             }
             returnData.setData(content)
         } catch (e: Exception) {
-            returnData.setErrorMsg(e.stackTraceStr)
+            returnData.setErrorMsg(e.localizedMessage ?: "获取正文失败")
         }
         return returnData
     }

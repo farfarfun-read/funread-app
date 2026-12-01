@@ -77,7 +77,10 @@ public class ResourceUtil {
             return null;
         }
         MediaType mediaType = MediaTypes.determineMediaType(file.getName());
-        byte[] data = IOUtil.toByteArray(new FileInputStream(file));
+        byte[] data;
+        try (FileInputStream fis = new FileInputStream(file)) {
+            data = IOUtil.toByteArray(fis);
+        }
         return new Resource(data, mediaType);
     }
 

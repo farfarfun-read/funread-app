@@ -11,10 +11,11 @@ import com.farfarfun.funread.help.config.AppConfig
 import com.farfarfun.funread.ui.book.search.SearchScope
 import com.farfarfun.funread.utils.getPrefBoolean
 import com.farfarfun.funread.utils.mapParallelSafe
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExecutorCoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,13 +29,12 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import splitties.init.appCtx
-import java.util.concurrent.Executors
 import kotlin.coroutines.coroutineContext
 import kotlin.math.min
 
 class SearchModel(private val scope: CoroutineScope, private val callBack: CallBack) {
     val threadCount = AppConfig.threadCount
-    private var searchPool: ExecutorCoroutineDispatcher? = null
+    private var searchPool: CoroutineDispatcher? = null
     private var mSearchId = 0L
     private var searchPage = 1
     private var searchKey: String = ""
@@ -44,10 +44,9 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
     private var workingState = MutableStateFlow(true)
 
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun initSearchPool() {
-        searchPool?.close()
-        searchPool = Executors
-            .newFixedThreadPool(min(threadCount, AppConst.MAX_THREAD)).asCoroutineDispatcher()
+        searchPool = Dispatchers.IO.limitedParallelism(min(threadCount, AppConst.MAX_THREAD).coerceAtLeast(1))
     }
 
     fun search(searchId: Long, key: String) {
@@ -114,70 +113,44 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
     }
 
     private suspend fun mergeItems(newDataS: List<SearchBook>, precision: Boolean) {
-        if (newDataS.isNotEmpty()) {
-            val copyData = ArrayList(searchBooks)
-            val equalData = arrayListOf<SearchBook>()
-            val containsData = arrayListOf<SearchBook>()
-            val otherData = arrayListOf<SearchBook>()
-            copyData.forEach {
-                coroutineContext.ensureActive()
-                if (it.name == searchKey || it.author == searchKey) {
-                    equalData.add(it)
-                } else if (it.name.contains(searchKey) || it.author.contains(searchKey)) {
-                    containsData.add(it)
-                } else {
-                    otherData.add(it)
-                }
-            }
-            newDataS.forEach { nBook ->
-                coroutineContext.ensureActive()
-                if (nBook.name == searchKey || nBook.author == searchKey) {
-                    var hasSame = false
-                    equalData.forEach { pBook ->
-                        coroutineContext.ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        equalData.add(nBook)
-                    }
-                } else if (nBook.name.contains(searchKey) || nBook.author.contains(searchKey)) {
-                    var hasSame = false
-                    containsData.forEach { pBook ->
-                        coroutineContext.ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        containsData.add(nBook)
-                    }
-                } else if (!precision) {
-                    var hasSame = false
-                    otherData.forEach { pBook ->
-                        coroutineContext.ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        otherData.add(nBook)
-                    }
-                }
-            }
+        if (newDataS.isEmpty()) return
+        val equalMap = LinkedHashMap<Pair<String, String>, SearchBook>()
+        val containsMap = LinkedHashMap<Pair<String, String>, SearchBook>()
+        val otherMap = LinkedHashMap<Pair<String, String>, SearchBook>()
+        for (book in searchBooks) {
             coroutineContext.ensureActive()
-            equalData.sortByDescending { it.origins.size }
-            equalData.addAll(containsData.sortedByDescending { it.origins.size })
-            if (!precision) {
-                equalData.addAll(otherData)
+            val key = book.name to book.author
+            when {
+                book.name == searchKey || book.author == searchKey -> equalMap[key] = book
+                book.name.contains(searchKey) || book.author.contains(searchKey) -> containsMap[key] = book
+                else -> otherMap[key] = book
             }
-            coroutineContext.ensureActive()
-            searchBooks = equalData
         }
+        for (nBook in newDataS) {
+            coroutineContext.ensureActive()
+            val key = nBook.name to nBook.author
+            val targetMap = when {
+                nBook.name == searchKey || nBook.author == searchKey -> equalMap
+                nBook.name.contains(searchKey) || nBook.author.contains(searchKey) -> containsMap
+                !precision -> otherMap
+                else -> null
+            } ?: continue
+            val existing = targetMap[key]
+            if (existing != null) {
+                existing.addOrigin(nBook.origin)
+            } else {
+                targetMap[key] = nBook
+            }
+        }
+        coroutineContext.ensureActive()
+        val merged = ArrayList<SearchBook>(equalMap.size + containsMap.size + otherMap.size)
+        merged.addAll(equalMap.values.sortedByDescending { it.origins.size })
+        merged.addAll(containsMap.values.sortedByDescending { it.origins.size })
+        if (!precision) {
+            merged.addAll(otherMap.values)
+        }
+        coroutineContext.ensureActive()
+        searchBooks = merged
     }
 
     fun pause() {
@@ -195,7 +168,6 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
 
     fun close() {
         searchJob?.cancel()
-        searchPool?.close()
         searchPool = null
         mSearchId = 0L
     }

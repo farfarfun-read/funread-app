@@ -70,14 +70,19 @@ object ImageProvider {
                     removeCount++
                 }
             }
-            //错误图片不能释放,占位用,防止一直重复获取图片
-            if (oldValue != errorBitmap) {
-                oldValue.recycle()
-                //putDebug("ImageProvider: trigger bitmap recycle. URI: $filePath")
-                //putDebug("ImageProvider : cacheUsage ${size()}bytes / ${maxSize()}bytes")
-            }
+            // Do not call oldValue.recycle() on eviction: hardware-accelerated RenderNodes
+            // or in-flight page transitions may still reference the bitmap.
         }
 
+    }
+
+    fun trimMemory(level: Int) {
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+            bitmapLruCache.evictAll()
+            bitmapLruCache.resize(32 * M)
+        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            bitmapLruCache.trimToSize(bitmapLruCache.maxSize() / 2)
+        }
     }
 
     fun put(key: String, bitmap: Bitmap) {

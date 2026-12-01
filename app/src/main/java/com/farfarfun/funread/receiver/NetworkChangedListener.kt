@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Build
+import androidx.core.content.ContextCompat
 import splitties.systemservices.connectivityManager
 
 /**
@@ -20,7 +21,7 @@ class NetworkChangedListener(private val context: Context) {
 
     private val receiver: NetworkChangedReceiver? by lazy {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            NetworkChangedReceiver()
+            return@lazy NetworkChangedReceiver()
         }
         return@lazy null
     }
@@ -36,7 +37,7 @@ class NetworkChangedListener(private val context: Context) {
         return@lazy null
     }
 
-    @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
+    @SuppressLint("MissingPermission")
     fun register() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             networkCallback?.let {
@@ -44,7 +45,12 @@ class NetworkChangedListener(private val context: Context) {
             }
         } else {
             receiver?.let {
-                context.registerReceiver(it, it.filter)
+                ContextCompat.registerReceiver(
+                    context,
+                    it,
+                    it.filter,
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
             }
         }
     }

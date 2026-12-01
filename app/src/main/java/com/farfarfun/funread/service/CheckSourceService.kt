@@ -255,7 +255,7 @@ class CheckSourceService : BaseService() {
         notificationBuilder.setContentText(notificationMsg)
         notificationBuilder.setProgress(originSize, finishCount, false)
         postEvent(EventBus.CHECK_SOURCE, notificationMsg)
-        startForeground(NotificationId.CheckSourceService, notificationBuilder.build())
+        startDataSyncForeground(NotificationId.CheckSourceService, notificationBuilder.build())
     }
 
 }

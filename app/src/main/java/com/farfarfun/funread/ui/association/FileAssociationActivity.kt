@@ -184,8 +184,15 @@ class FileAssociationActivity :
                             )
                         }
                         readUri(uri) { fileDoc, inputStream ->
-                            val name = fileDoc.name
-                            val file = treeFile.getFile(name)
+                            val safeName = File(fileDoc.name).name
+                            if (safeName.isBlank() || safeName == "." || safeName == "..") {
+                                throw SecurityException("非法文件名")
+                            }
+                            val file = File(treeFile, safeName)
+                            val canonicalRoot = treeFile.canonicalPath + File.separator
+                            if (!file.canonicalPath.startsWith(canonicalRoot)) {
+                                throw SecurityException("非法文件路径")
+                            }
                             if (!file.exists() || fileDoc.lastModified > file.lastModified()) {
                                 FileOutputStream(file).use { oStream ->
                                     inputStream.copyTo(oStream)

@@ -31,6 +31,7 @@ import com.farfarfun.funread.data.entities.rule.BookInfoRule
 import com.farfarfun.funread.data.entities.rule.ContentRule
 import com.farfarfun.funread.data.entities.rule.ExploreRule
 import com.farfarfun.funread.data.entities.rule.SearchRule
+import com.farfarfun.funread.help.AppCacheManager
 import com.farfarfun.funread.help.AppFreezeMonitor
 import com.farfarfun.funread.help.AppWebDav
 import com.farfarfun.funread.help.CrashHandler
@@ -45,13 +46,14 @@ import com.farfarfun.funread.help.config.ThemeConfig
 import com.farfarfun.funread.help.config.ThemeConfig.applyDayNight
 import com.farfarfun.funread.help.config.ThemeConfig.applyDayNightInit
 import com.farfarfun.funread.help.coroutine.Coroutine
+import com.farfarfun.funread.help.glide.OkHttpStreamFetcher
 import com.farfarfun.funread.help.http.Cronet
-import com.farfarfun.funread.help.http.ObsoleteUrlFactory
-import com.farfarfun.funread.help.http.okHttpClient
+import com.farfarfun.funread.help.http.clearProxyClientCache
 import com.farfarfun.funread.help.rhino.NativeBaseSource
 import com.farfarfun.funread.help.source.SourceHelp
 import com.farfarfun.funread.help.storage.Backup
 import com.farfarfun.funread.model.BookCover
+import com.farfarfun.funread.model.ImageProvider
 import com.farfarfun.funread.utils.ChineseUtils
 import com.farfarfun.funread.utils.LogUtils
 import com.farfarfun.funread.utils.defaultSharedPreferences
@@ -78,6 +80,15 @@ class App : Application() {
                 StrictMode.ThreadPolicy.Builder()
                     .detectDiskReads()
                     .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build()
+            )
+            StrictMode.setVmPolicy(
+                StrictMode.VmPolicy.Builder()
+                    .detectActivityLeaks()
+                    .detectLeakedClosableObjects()
+                    .detectLeakedRegistrationObjects()
                     .penaltyLog()
                     .build()
             )
@@ -86,12 +97,11 @@ class App : Application() {
         applyDayNightInit(this)
         registerActivityLifecycleCallbacks(LifecycleHelp)
         defaultSharedPreferences.registerOnSharedPreferenceChangeListener(AppConfig)
+        initRhino()
         Coroutine.async {
             LogUtils.init(this@App)
             LogUtils.d("App", "onCreate")
             LogUtils.logDeviceInfo()
-            //预下载Cronet so
-            Cronet.preDownload()
             createNotificationChannels()
             LiveEventBus.config()
                 .lifecycleObserverAlwaysActive(true)
@@ -101,38 +111,62 @@ class App : Application() {
             DefaultData.upVersion()
             AppFreezeMonitor.init(this@App)
             DispatchersMonitor.init()
-            URL.setURLStreamHandlerFactory(ObsoleteUrlFactory(okHttpClient))
+            launch { Cronet.preDownload() }
             launch { installGmsTlsProvider(appCtx) }
-            initRhino()
             //初始化封面
             BookCover.toString()
             //清除过期数据
-            appDb.cacheDao.clearDeadline(System.currentTimeMillis())
-            if (getPrefBoolean(PreferKey.autoClearExpired, true)) {
-                val clearTime = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
-                appDb.searchBookDao.clearExpired(clearTime)
-            }
-            RuleBigDataHelp.clearInvalid()
-            BookHelp.clearInvalidCache()
-            Backup.clearCache()
-            ReadBookConfig.clearBgAndCache()
-            ThemeConfig.clearBg()
-            //初始化简繁转换引擎
-            when (AppConfig.chineseConverterType) {
-                1 -> {
-                    ChineseUtils.fixT2sDict()
-                    ChineseUtils.preLoad(true, TransType.TRADITIONAL_TO_SIMPLE)
+            launch {
+                appDb.cacheDao.clearDeadline(System.currentTimeMillis())
+                if (getPrefBoolean(PreferKey.autoClearExpired, true)) {
+                    val clearTime = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+                    appDb.searchBookDao.clearExpired(clearTime)
                 }
-
-                2 -> ChineseUtils.preLoad(true, TransType.SIMPLE_TO_TRADITIONAL)
+                SourceHelp.adjustSortNumber()
             }
-            //调整排序序号
-            SourceHelp.adjustSortNumber()
+            launch {
+                RuleBigDataHelp.clearInvalid()
+                BookHelp.clearInvalidCache()
+                Backup.clearCache()
+                ReadBookConfig.clearBgAndCache()
+                ThemeConfig.clearBg()
+            }
+            //初始化简繁转换引擎
+            launch {
+                when (AppConfig.chineseConverterType) {
+                    1 -> {
+                        ChineseUtils.fixT2sDict()
+                        ChineseUtils.preLoad(true, TransType.TRADITIONAL_TO_SIMPLE)
+                    }
+
+                    2 -> ChineseUtils.preLoad(true, TransType.SIMPLE_TO_TRADITIONAL)
+                }
+            }
             //同步阅读记录
             if (AppConfig.syncBookProgress) {
-                AppWebDav.downloadAllBookProgress()
+                launch { AppWebDav.downloadAllBookProgress() }
             }
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        ImageProvider.trimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            AppCacheManager.trimMemory()
+            OkHttpStreamFetcher.clearFailUrls()
+        }
+        if (level >= TRIM_MEMORY_MODERATE) {
+            clearProxyClientCache()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        ImageProvider.trimMemory(TRIM_MEMORY_COMPLETE)
+        AppCacheManager.clearMemory()
+        OkHttpStreamFetcher.clearFailUrls()
+        clearProxyClientCache()
     }
 
     override fun attachBaseContext(base: Context) {

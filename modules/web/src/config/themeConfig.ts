@@ -19,47 +19,45 @@ import popup_6 from '../assets/imgs/themes/popup_6.png'
 const settings = {
   themes: [
     {
-      body: '#ede7da url(' + body_0 + ') repeat',
-      content: '#ede7da url(' + content_0 + ') repeat',
-      popup: '#ede7da url(' + popup_0 + ') repeat',
+      body: '#ebe5d8 url(' + body_0 + ') repeat',
+      content: '#f7f3e9 url(' + content_0 + ') repeat',
+      popup: '#fbf8f1 url(' + popup_0 + ') repeat',
     },
     {
-      body: '#ede7da url(' + body_1 + ') repeat',
-      content: '#ede7da url(' + content_1 + ') repeat',
-      popup: '#ede7da url(' + popup_1 + ') repeat',
+      body: '#e8dec4 url(' + body_1 + ') repeat',
+      content: '#f3ebd5 url(' + content_1 + ') repeat',
+      popup: '#f8f2e1 url(' + popup_1 + ') repeat',
     },
     {
-      body: '#ede7da url(' + body_2 + ') repeat',
-      content: '#ede7da url(' + content_2 + ') repeat',
-      popup: '#ede7da url(' + popup_2 + ') repeat',
+      body: '#d8e7d6 url(' + body_2 + ') repeat',
+      content: '#e6f0e4 url(' + content_2 + ') repeat',
+      popup: '#eef5ec url(' + popup_2 + ') repeat',
     },
     {
-      body: '#ede7da url(' + body_3 + ') repeat',
-      content: '#ede7da url(' + content_3 + ') repeat',
-      popup: '#ede7da url(' + popup_3 + ') repeat',
+      body: '#d8e6ec url(' + body_3 + ') repeat',
+      content: '#e5f0f5 url(' + content_3 + ') repeat',
+      popup: '#edf5f8 url(' + popup_3 + ') repeat',
     },
     {
-      body: '#ebcece repeat',
-      content: '#f5e4e4 repeat',
-      popup: '#faeceb repeat',
+      body: '#ebcece',
+      content: '#f5e4e4',
+      popup: '#faeceb',
     },
     {
-      body: '#ede7da url(' + body_5 + ') repeat',
-      content: '#ede7da url(' + content_5 + ') repeat',
-      popup: '#ede7da url(' + popup_5 + ') repeat',
+      body: '#dcdde0 url(' + body_5 + ') repeat',
+      content: '#eaebee url(' + content_5 + ') repeat',
+      popup: '#f2f3f5 url(' + popup_5 + ') repeat',
     },
     {
-      body: '#ede7da url(' + body_6 + ') repeat',
-      content: '#ede7da url(' + content_6 + ') repeat',
-      popup: '#ede7da url(' + popup_6 + ') repeat',
+      body: '#111318 url(' + body_6 + ') repeat',
+      content: '#17191f url(' + content_6 + ') repeat',
+      popup: '#1e222b url(' + popup_6 + ') repeat',
     },
   ],
   fonts: [
-    'Microsoft YaHei, PingFangSC-Regular, HelveticaNeue-Light, Helvetica Neue Light, sans-serif',
-
-    'PingFangSC-Regular, -apple-system, Simsun',
-
-    'Kaiti',
+    "'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', SimSun, Georgia, serif",
+    "'Kaiti SC', 'STKaiti', KaiTi, 'BiauKai', 'Noto Serif CJK SC', serif",
   ],
 }
 export default settings

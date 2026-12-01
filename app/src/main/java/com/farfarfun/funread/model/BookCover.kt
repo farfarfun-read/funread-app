@@ -198,7 +198,7 @@ object BookCover {
         return ImageLoader.load(context, path)
             .apply(options)
             .transform(BlurTransformation(25), CenterCrop())
-            .transition(DrawableTransitionOptions.withCrossFade(1500))
+            .transition(DrawableTransitionOptions.withCrossFade(300))
             .thumbnail(loadBlur)
     }
 

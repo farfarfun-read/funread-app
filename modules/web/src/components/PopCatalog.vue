@@ -1,11 +1,36 @@
 <template>
   <div
-    :class="{ 'cata-wrapper': true, visible: popCataVisible }"
+    :class="{
+      'cata-wrapper': true,
+      visible: popCataVisible,
+      night: isNight,
+      day: !isNight,
+      mobile: miniInterface,
+    }"
     :style="popupTheme"
   >
-    <div class="title">目录</div>
+    <div class="cata-header">
+      <div class="title">
+        目录
+        <span class="count">({{ filteredCatalog.length }}/{{ catalog.length }})</span>
+      </div>
+      <el-input
+        v-model="filterText"
+        class="cata-search"
+        size="small"
+        clearable
+        :prefix-icon="Search"
+        placeholder="筛选章节"
+      />
+    </div>
+    <el-empty
+      v-if="filteredCatalog.length === 0"
+      description="未找到匹配章节"
+      :image-size="64"
+    />
     <virtual-list
-      style="height: 300px; overflow: auto"
+      v-else
+      class="cata-list"
       :class="{ night: isNight, day: !isNight }"
       ref="virtualListRef"
       data-key="index"
@@ -13,7 +38,7 @@
       item-class="cata"
       :data-sources="virtualListdata"
       :data-component="CatalogItem"
-      :estimate-size="40"
+      :estimate-size="42"
       :extra-props="{ gotoChapter, currentChapterIndex }"
     />
   </div>
@@ -21,17 +46,18 @@
 
 <script setup lang="ts">
 import VirtualList from 'vue3-virtual-scroll-list'
+import { Search } from '@element-plus/icons-vue'
 import settings from '../config/themeConfig'
-import '../assets/fonts/popfont.css'
 import CatalogItem from './CatalogItem.vue'
 import type { BookChapter } from '@/book'
 
 const store = useBookStore()
 
 const { catalog, popCataVisible, miniInterface } = storeToRefs(store)
+const filterText = ref('')
 
 //主题
-const isNight = computed(() => store.theme)
+const isNight = computed(() => store.isNight)
 const theme = computed(() => store.theme)
 const popupTheme = computed(() => {
   return {
@@ -39,9 +65,17 @@ const popupTheme = computed(() => {
   }
 })
 
+const filteredCatalog = computed(() => {
+  const keyword = filterText.value.trim().toLowerCase()
+  if (!keyword) return catalog.value
+  return catalog.value.filter(item =>
+    item.title.toLowerCase().includes(keyword),
+  )
+})
+
 //虚拟列表 数据源
 const virtualListdata = computed(() => {
-  const catalogValue = catalog.value
+  const catalogValue = filteredCatalog.value
   if (miniInterface.value) return catalogValue
 
   // pc端 virtualListIitem有2个章节
@@ -69,14 +103,17 @@ const currentChapterIndex = computed({
   set: value => (store.readingBook.chapterIndex = value),
 })
 const virtualListIndex = computed(() => {
-  const index = currentChapterIndex.value
+  const index = filteredCatalog.value.findIndex(
+    item => item.index === currentChapterIndex.value,
+  )
+  if (index < 0) return 0
   if (miniInterface.value) return index
   // pc端 virtualListIitem有2个章节
   return Math.floor(index / 2)
 })
 onUpdated(() => {
   // dom更新触发ResizeObserver，更新虚拟列表内部的sizes Map
-  if (!popCataVisible.value) return
+  if (!popCataVisible.value || !virtualListRef.value) return
   virtualListRef.value.scrollToIndex(virtualListIndex.value)
 })
 
@@ -94,42 +131,83 @@ const gotoChapter = (chapter: BookChapter) => {
 
 <style lang="scss" scoped>
 .cata-wrapper {
-  margin: -16px;
-  padding: 18px 0 24px 25px;
+  padding: 20px 22px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 
-  /* background: #ede7da url('../assets/imgs/themes/popup_1.png') repeat; */
-  .title {
-    font-size: 18px;
-    font-weight: 400;
-    font-family: FZZCYSK;
-    margin: 0 0 20px 0;
-    color: #ed4259;
-    width: fit-content;
-    border-bottom: 1px solid #ed4259;
+  &.mobile {
+    height: 100%;
+    padding: 16px;
   }
+
+  .cata-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .title {
+    font-size: 17px;
+    font-weight: 700;
+    font-family: var(--fr-font-serif);
+    color: #c8233a;
+    white-space: nowrap;
+
+    .count {
+      font-family: var(--fr-font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.75;
+      margin-left: 4px;
+    }
+  }
+
+  .cata-search {
+    max-width: 220px;
+  }
+
+  .cata-list {
+    height: min(62vh, 520px);
+    overflow: auto;
+  }
+
+  &.mobile .cata-list {
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
   :deep(.data-wrapper) {
     .cata {
-      /*width: 50%;*/
-      height: 40px;
+      height: 42px;
       cursor: pointer;
-      font:
-        16px / 40px PingFangSC-Regular,
-        HelveticaNeue-Light,
-        'Helvetica Neue Light',
-        'Microsoft YaHei',
-        sans-serif;
+      font-family: var(--fr-font-sans);
+      font-size: 14px;
+      line-height: 42px;
     }
   }
 
-  .night {
+  &.night {
+    color: #c8cdd3;
+
+    .title {
+      color: #ff7a8a;
+    }
+
     :deep(.cata) {
-      border-bottom: 1px solid #666;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
   }
 
-  .day {
+  &.day {
+    color: #1f2329;
+
     :deep(.cata) {
-      border-bottom: 1px solid #f2f2f2;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
     }
   }
 }

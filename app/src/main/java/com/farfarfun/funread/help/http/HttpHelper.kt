@@ -1,5 +1,6 @@
 package com.farfarfun.funread.help.http
 
+import androidx.collection.LruCache
 import com.farfarfun.funread.constant.AppConst
 import com.farfarfun.funread.help.CacheManager
 import com.farfarfun.funread.help.config.AppConfig
@@ -16,14 +17,15 @@ import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.net.InetSocketAddress
 import java.net.Proxy
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
-private val proxyClientCache: ConcurrentHashMap<String, OkHttpClient> by lazy {
-    ConcurrentHashMap()
+private val proxyClientCache: LruCache<String, OkHttpClient> by lazy {
+    LruCache(32)
 }
+
+private val PROXY_REGEX = Regex("^(http|socks4|socks5)://([^:@\\s]+):(\\d{2,5})(@[^@]*@[^@]*)?$")
 
 val cookieJar by lazy {
     object : CookieJar {
@@ -75,8 +77,6 @@ val okHttpClient: OkHttpClient by lazy {
             } else if (request.header(AppConst.UA_NAME) == "null") {
                 builder.removeHeader(AppConst.UA_NAME)
             }
-            builder.addHeader("Keep-Alive", "300")
-            builder.addHeader("Connection", "Keep-Alive")
             builder.addHeader("Cache-Control", "no-cache")
             chain.proceed(builder.build())
         }
@@ -119,6 +119,35 @@ val okHttpClient: OkHttpClient by lazy {
     }
 }
 
+/**
+ * Strict TLS client for trusted endpoints (app updates, WebDAV, Cronet binary downloads).
+ * Uses system certificate & hostname verification, disallows HTTPS->HTTP redirects, and
+ * bypasses the custom Cronet interceptor so per-client redirect policies are always honored.
+ */
+val strictOkHttpClient: OkHttpClient by lazy {
+    OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .writeTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
+        .followRedirects(true)
+        .followSslRedirects(false)
+        .addInterceptor(OkHttpExceptionInterceptor)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            val builder = request.newBuilder()
+            if (request.header(AppConst.UA_NAME) == null) {
+                builder.addHeader(AppConst.UA_NAME, AppConfig.userAgent)
+            } else if (request.header(AppConst.UA_NAME) == "null") {
+                builder.removeHeader(AppConst.UA_NAME)
+            }
+            chain.proceed(builder.build())
+        }
+        .addInterceptor(DecompressInterceptor)
+        .build()
+}
+
 val okHttpClientManga by lazy {
     okHttpClient.newBuilder().run {
         val interceptors = interceptors()
@@ -146,29 +175,33 @@ fun getProxyClient(proxy: String? = null): OkHttpClient {
     if (proxy.isNullOrBlank()) {
         return okHttpClient
     }
-    proxyClientCache[proxy]?.let {
-        return it
+    synchronized(proxyClientCache) {
+        proxyClientCache[proxy]?.let {
+            return it
+        }
     }
-    val r = Regex("(http|socks4|socks5)://(.*):(\\d{2,5})(@.*@.*)?")
-    val ms = r.findAll(proxy)
-    val group = ms.first()
+    val group = PROXY_REGEX.find(proxy.trim()) ?: return okHttpClient
     var username = ""       //代理服务器验证用户名
     var password = ""       //代理服务器验证密码
     val type = if (group.groupValues[1] == "http") "http" else "socks"
     val host = group.groupValues[2]
-    val port = group.groupValues[3].toInt()
-    if (group.groupValues[4] != "") {
-        username = group.groupValues[4].split("@")[1]
-        password = group.groupValues[4].split("@")[2]
+    val port = group.groupValues[3].toIntOrNull()?.takeIf { it in 1..65535 } ?: return okHttpClient
+    val authPart = group.groupValues[4]
+    if (authPart.isNotEmpty()) {
+        val parts = authPart.split("@")
+        if (parts.size >= 3) {
+            username = parts[1]
+            password = parts[2]
+        }
     }
-    if (host != "") {
+    if (host.isNotEmpty()) {
         val builder = okHttpClient.newBuilder()
         if (type == "http") {
             builder.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(host, port)))
         } else {
             builder.proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress(host, port)))
         }
-        if (username != "" && password != "") {
+        if (username.isNotEmpty() && password.isNotEmpty()) {
             builder.proxyAuthenticator { _, response -> //设置代理服务器账号密码
                 val credential: String = Credentials.basic(username, password)
                 response.request.newBuilder()
@@ -177,8 +210,16 @@ fun getProxyClient(proxy: String? = null): OkHttpClient {
             }
         }
         val proxyClient = builder.build()
-        proxyClientCache[proxy] = proxyClient
+        synchronized(proxyClientCache) {
+            proxyClientCache.put(proxy, proxyClient)
+        }
         return proxyClient
     }
     return okHttpClient
+}
+
+fun clearProxyClientCache() {
+    synchronized(proxyClientCache) {
+        proxyClientCache.evictAll()
+    }
 }

@@ -41,6 +41,7 @@ export const useBookStore = defineStore('book', {
       contentLoading: true,
       showContent: false,
       config: default_config,
+      lastDayTheme: 0,
       miniInterface: false,
       readSettingsVisible: false,
     }
@@ -166,6 +167,18 @@ export const useBookStore = defineStore('book', {
     },
     setConfig(config?: webReadConfig) {
       this.config = Object.assign({}, this.config, config)
+      if (this.config.theme !== 6) {
+        this.lastDayTheme = this.config.theme
+      }
+    },
+    toggleNight() {
+      if (this.isNight) {
+        this.config.theme = this.lastDayTheme === 6 ? 0 : this.lastDayTheme
+      } else {
+        this.lastDayTheme = this.config.theme
+        this.config.theme = 6
+      }
+      API.saveReadConfig(this.config).catch(() => {})
     },
     setReadSettingsVisible(visible: boolean) {
       this.readSettingsVisible = visible

@@ -35,6 +35,7 @@ import com.script.ScriptException
 import com.script.SimpleBindings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import org.mozilla.javascript.Callable
 import org.mozilla.javascript.ConsString
@@ -71,7 +72,6 @@ import kotlin.coroutines.CoroutineContext
 object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
     var accessContext: AccessControlContext? = null
     private var topLevel: RhinoTopLevel? = null
-    private val indexedProps: MutableMap<Any, Any?>
     private val implementor: InterfaceImplementor
 
     fun eval(js: String, bindingsConfig: ScriptBindings.() -> Unit = {}): Any? {
@@ -92,6 +92,7 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
     ): Any? {
         val cx = Context.enter() as RhinoContext
         val previousCoroutineContext = cx.coroutineContext
+        val previousAllowScriptRun = cx.allowScriptRun
         if (coroutineContext != null && coroutineContext[Job] != null) {
             cx.coroutineContext = coroutineContext
         }
@@ -117,7 +118,7 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
             throw ScriptException(var14)
         } finally {
             cx.coroutineContext = previousCoroutineContext
-            cx.allowScriptRun = false
+            cx.allowScriptRun = previousAllowScriptRun
             cx.recursiveCount--
             Context.exit()
         }
@@ -126,9 +127,15 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
 
     @Throws(ContinuationPending::class)
     override suspend fun evalSuspend(reader: Reader, scope: Scriptable): Any? {
-        val cx = Context.enter() as RhinoContext
         var ret: Any?
         withContext(VMBridgeReflect.contextLocal.asContextElement()) {
+            val cx = Context.enter() as RhinoContext
+            val previousCoroutineContext = cx.coroutineContext
+            val previousAllowScriptRun = cx.allowScriptRun
+            val activeCoroutineContext = currentCoroutineContext()
+            if (activeCoroutineContext[Job] != null) {
+                cx.coroutineContext = activeCoroutineContext
+            }
             cx.allowScriptRun = true
             cx.recursiveCount++
             try {
@@ -166,7 +173,8 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
             } catch (var14: IOException) {
                 throw ScriptException(var14)
             } finally {
-                cx.allowScriptRun = false
+                cx.coroutineContext = previousCoroutineContext
+                cx.allowScriptRun = previousAllowScriptRun
                 cx.recursiveCount--
                 Context.exit()
             }
@@ -179,12 +187,12 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
     }
 
     @Throws(ScriptException::class, NoSuchMethodException::class)
-    override fun invokeFunction(name: String, vararg args: Any): Any? {
+    override fun invokeFunction(name: String, vararg args: Any?): Any? {
         return this.invoke(null, name, *args)
     }
 
     @Throws(ScriptException::class, NoSuchMethodException::class)
-    override fun invokeMethod(obj: Any?, name: String, vararg args: Any): Any? {
+    override fun invokeMethod(obj: Any?, name: String, vararg args: Any?): Any? {
         return if (obj == null) {
             throw IllegalArgumentException("脚本对象不能为空")
         } else {
@@ -196,7 +204,9 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
     @Throws(ScriptException::class, NoSuchMethodException::class)
     private operator fun invoke(thiz: Any?, name: String?, vararg args: Any?): Any? {
         var thiz1 = thiz
-        val cx = Context.enter()
+        val cx = Context.enter() as RhinoContext
+        val previousAllowScriptRun = cx.allowScriptRun
+        cx.allowScriptRun = true
         val var11: Any?
         try {
             if (name == null) {
@@ -221,6 +231,7 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
             se.initCause(re)
             throw se
         } finally {
+            cx.allowScriptRun = previousAllowScriptRun
             Context.exit()
         }
         return var11
@@ -247,7 +258,7 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
     }
 
     override fun getRuntimeScope(context: ScriptContext): Scriptable {
-        val newScope: Scriptable = ExternalScriptable(context, indexedProps)
+        val newScope: Scriptable = ExternalScriptable(context)
         val cx = Context.enter()
         try {
             newScope.prototype = RhinoTopLevel(cx, this)
@@ -403,11 +414,11 @@ object RhinoScriptEngine : AbstractScriptEngine(), Invocable, Compilable {
         } finally {
             Context.exit()
         }
-        indexedProps = HashMap()
         implementor = object : InterfaceImplementor(this) {
 
             override fun isImplemented(obj: Any?, clazz: Class<*>): Boolean {
                 var obj1 = obj
+                Context.enter()
                 return try {
                     if (obj1 != null && obj1 !is Scriptable) {
                         obj1 = Context.toObject(obj1, topLevel)

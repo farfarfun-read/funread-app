@@ -1,6 +1,10 @@
 <template>
   <div class="books-wrapper">
-    <div class="wrapper">
+    <el-empty
+      v-if="books.length === 0"
+      :description="isSearch ? '未搜索到相关书籍' : '书架空空如也，试试搜索添加书籍'"
+    />
+    <div v-else class="wrapper">
       <div
         class="book"
         v-for="book in books"
@@ -13,7 +17,7 @@
             :src="getCover(book)"
             :key="book.coverUrl"
             @error.once="proxyImage"
-            alt=""
+            :alt="book.name"
             loading="lazy"
           />
         </div>
@@ -25,6 +29,7 @@
             </div>
             <div class="tags" v-if="isSearch">
               <el-tag
+                size="small"
                 v-for="tag in book.kind?.split(',').slice(0, 2)"
                 :key="tag"
               >
@@ -32,9 +37,9 @@
               </el-tag>
             </div>
             <div class="update-info" v-if="!isSearch">
-              <div class="dot">•</div>
+              <div class="dot">·</div>
               <div class="size">共{{ (book as Book).totalChapterNum }}章</div>
-              <div class="dot">•</div>
+              <div class="dot">·</div>
               <div class="date">
                 {{ dateFormat((book as Book).lastCheckTime) }}
               </div>
@@ -78,68 +83,99 @@ const subJustify = computed(() =>
 
 <style lang="scss" scoped>
 .books-wrapper {
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
 
   .wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 380px);
-    justify-content: space-around;
-    grid-gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    padding: 4px;
 
     .book {
       user-select: none;
       display: flex;
       cursor: pointer;
-      margin-bottom: 18px;
-      padding: 24px 24px;
-      width: 360px;
+      padding: 16px;
+      width: 100%;
+      box-sizing: border-box;
       flex-direction: row;
-      justify-content: space-around;
+      align-items: center;
+      border-radius: 12px;
+      background-color: var(--fr-surface);
+      border: 1px solid var(--fr-border);
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
 
       .cover-img {
-        width: 84px;
-        height: 112px;
+        width: 82px;
+        height: 110px;
+        flex-shrink: 0;
 
         .cover {
-          width: 84px;
-          height: 112px;
+          width: 82px;
+          height: 110px;
+          object-fit: cover;
+          border-radius: 6px;
+          display: block;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
         }
       }
 
       .info {
         display: flex;
         flex-direction: column;
-        justify-content: space-around;
-        align-items: left;
-        height: 112px;
-        margin-left: 20px;
+        justify-content: space-between;
+        align-items: flex-start;
+        height: 110px;
+        margin-left: 16px;
         flex: 1;
+        min-width: 0;
         overflow: hidden;
 
         .name {
-          width: fit-content;
+          width: 100%;
           font-size: 16px;
           font-weight: 700;
-          color: #33373d;
+          color: var(--fr-text-primary);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .sub {
+          width: 100%;
           display: flex;
           flex-direction: row;
-          align-items: baseline;
+          align-items: center;
+          flex-wrap: nowrap;
           justify-content: v-bind('subJustify');
           font-size: 12px;
-          font-weight: 600;
-          color: #6b6b6b;
+          font-weight: 500;
+          color: var(--fr-text-secondary);
+          overflow: hidden;
+
+          .author {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
           .tags {
+            flex-shrink: 0;
             :deep(.el-tag) {
-              margin-right: 0.5em;
+              margin-left: 4px;
             }
           }
+
           .update-info {
             display: flex;
+            flex-shrink: 0;
             .dot {
-              margin: 0 7px;
+              margin: 0 5px;
             }
           }
         }
@@ -147,10 +183,10 @@ const subJustify = computed(() =>
         .intro,
         .dur-chapter,
         .last-chapter {
-          color: #969ba3;
+          width: 100%;
+          color: var(--fr-text-muted);
           font-size: 13px;
-          margin-top: 3px;
-          font-weight: 500;
+          font-weight: 400;
           word-wrap: break-word;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -164,18 +200,20 @@ const subJustify = computed(() =>
     }
 
     .book:hover {
-      background: rgba(0, 0, 0, 0.1);
-      transition-duration: 0.5s;
+      transform: translateY(-2px);
+      box-shadow: var(--fr-shadow-md);
+      border-color: var(--fr-accent);
     }
-  }
-
-  .wrapper:last-child {
-    margin-right: auto;
   }
 }
 
 .books-wrapper::-webkit-scrollbar {
-  width: 0 !important;
+  width: 6px;
+}
+
+.books-wrapper::-webkit-scrollbar-thumb {
+  background-color: var(--fr-border);
+  border-radius: 999px;
 }
 
 @media screen and (max-width: 750px) {
@@ -183,12 +221,11 @@ const subJustify = computed(() =>
     .wrapper {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      padding: 0;
 
       .book {
-        box-sizing: border-box;
-        width: 100%;
-        margin-bottom: 0;
-        padding: 10px 20px;
+        padding: 12px 14px;
       }
     }
   }

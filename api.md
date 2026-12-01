@@ -10,12 +10,13 @@
 
 以下示例假设本机访问且 Web 服务端口为 `1234`（WebSocket 端口为 HTTP 端口 + 1，即 `1235`）。远程访问时请将 `127.0.0.1` 替换为设备 IP。
 
-### 插入单个书源
+### 插入单个书源 / 订阅源
 
-请求 Body 为 JSON 字符串，结构参考 [BookSource.kt](app/src/main/java/com/farfarfun/funread/data/entities/BookSource.kt)。
+请求 Body 为 JSON 字符串，结构参考 [BookSource.kt](app/src/main/java/com/farfarfun/funread/data/entities/BookSource.kt) 与 [RssSource.kt](app/src/main/java/com/farfarfun/funread/data/entities/RssSource.kt)。
 
 ```text
 URL = http://127.0.0.1:1234/saveBookSource
+URL = http://127.0.0.1:1234/saveRssSource
 Method = POST
 ```
 
@@ -78,12 +79,16 @@ POST http://127.0.0.1:1234/testReplaceRule    Body = { rule: [ReplaceRule], text
 WS   ws://127.0.0.1:1235/searchBook                         Message = { key: [String] }
 POST http://127.0.0.1:1234/saveBook                         Body = Book JSON
 POST http://127.0.0.1:1234/deleteBook                       Body = Book JSON
+POST http://127.0.0.1:1234/addLocalBook                     Multipart Form (`fileName`, `fileData`)
 GET  http://127.0.0.1:1234/getBookshelf
 GET  http://127.0.0.1:1234/getChapterList?url=xxx
+GET  http://127.0.0.1:1234/refreshToc?url=xxx
 GET  http://127.0.0.1:1234/getBookContent?url=xxx&index=1
 GET  http://127.0.0.1:1234/cover?path=xxxxx
 GET  http://127.0.0.1:1234/image?url=${bookUrl}&path=${picUrl}&width=${width}
 POST http://127.0.0.1:1234/saveBookProgress                 Body = BookProgress JSON
+GET  http://127.0.0.1:1234/getReadConfig
+POST http://127.0.0.1:1234/saveReadConfig                   Body = ReadConfig JSON
 ```
 
 ## ContentProvider 接口

@@ -6,10 +6,11 @@ import com.farfarfun.funread.constant.AppConst
 import com.farfarfun.funread.exception.NoStackTraceException
 import com.farfarfun.funread.help.coroutine.Coroutine
 import com.farfarfun.funread.help.http.newCallResponse
-import com.farfarfun.funread.help.http.okHttpClient
+import com.farfarfun.funread.help.http.strictOkHttpClient
 import com.farfarfun.funread.help.http.text
 import com.farfarfun.funread.utils.GSON
 import com.farfarfun.funread.utils.fromJsonObject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.TimeUnit
 
@@ -30,7 +31,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
      * `/releases/latest` -> `/releases/tag/vX.Y.Z` fallback (mirrors funclash).
      */
     private val noRedirectClient by lazy {
-        okHttpClient.newBuilder()
+        strictOkHttpClient.newBuilder()
             .followRedirects(false)
             .followSslRedirects(false)
             .connectTimeout(12, TimeUnit.SECONDS)
@@ -40,7 +41,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
     }
 
     private suspend fun fetchLatestReleaseFromApi(): GithubRelease {
-        val res = okHttpClient.newCallResponse {
+        val res = strictOkHttpClient.newCallResponse {
             url(LATEST_RELEASE_API_URL)
             header("Accept", "application/vnd.github+json")
             header("X-GitHub-Api-Version", "2022-11-28")
@@ -127,7 +128,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
                 )
             }.exceptionOrNull()
 
-            if (apiError is UpToDateException) {
+            if (apiError is CancellationException || apiError is UpToDateException) {
                 throw apiError
             }
 
@@ -142,7 +143,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
 
             redirectResult.onSuccess { return@async it }
             val redirectError = redirectResult.exceptionOrNull()
-            if (redirectError is UpToDateException) {
+            if (redirectError is CancellationException || redirectError is UpToDateException) {
                 throw redirectError
             }
 

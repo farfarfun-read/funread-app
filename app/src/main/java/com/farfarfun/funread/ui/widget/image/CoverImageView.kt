@@ -3,13 +3,15 @@ package com.farfarfun.funread.ui.widget.image
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.AttributeSet
+import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -24,6 +26,7 @@ import com.farfarfun.funread.help.glide.ImageLoader
 import com.farfarfun.funread.help.glide.OkHttpModelLoader
 import com.farfarfun.funread.lib.theme.accentColor
 import com.farfarfun.funread.model.BookCover
+import com.farfarfun.funread.utils.dpToPx
 import com.farfarfun.funread.utils.textHeight
 import com.farfarfun.funread.utils.toStringArray
 
@@ -35,7 +38,7 @@ class CoverImageView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : AppCompatImageView(context, attrs) {
-    private var filletPath = Path()
+    private val cornerRadiusPx = 8f.dpToPx()
     private var viewWidth: Float = 0f
     private var viewHeight: Float = 0f
     private var defaultCover = true
@@ -58,6 +61,15 @@ class CoverImageView @JvmOverloads constructor(
         textPaint.isAntiAlias = true
         textPaint.textAlign = Paint.Align.CENTER
         textPaint
+    }
+
+    init {
+        clipToOutline = true
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, cornerRadiusPx)
+            }
+        }
     }
 
     override fun setLayoutParams(params: ViewGroup.LayoutParams?) {
@@ -85,27 +97,9 @@ class CoverImageView @JvmOverloads constructor(
         super.onLayout(changed, left, top, right, bottom)
         viewWidth = width.toFloat()
         viewHeight = height.toFloat()
-        filletPath.reset()
-        if (width > 10 && viewHeight > 10) {
-            filletPath.apply {
-                moveTo(10f, 0f)
-                lineTo(viewWidth - 10, 0f)
-                quadTo(viewWidth, 0f, viewWidth, 10f)
-                lineTo(viewWidth, viewHeight - 10)
-                quadTo(viewWidth, viewHeight, viewWidth - 10, viewHeight)
-                lineTo(10f, viewHeight)
-                quadTo(0f, viewHeight, 0f, viewHeight - 10)
-                lineTo(0f, 10f)
-                quadTo(0f, 0f, 10f, 0f)
-                close()
-            }
-        }
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (!filletPath.isEmpty) {
-            canvas.clipPath(filletPath)
-        }
         super.onDraw(canvas)
         if (defaultCover && !isInEditMode) {
             drawNameAuthor(canvas)

@@ -78,8 +78,10 @@ class OnLineImportActivity :
                 "/theme" -> showDialogFragment(
                     ImportThemeDialog(url, true)
                 )
-                "/readConfig" -> viewModel.getBytes(url) { bytes ->
-                    viewModel.importReadConfig(bytes, this::finallyDialog)
+                "/readConfig" -> confirmOnlineImport(url) {
+                    viewModel.getBytes(url) { bytes ->
+                        viewModel.importReadConfig(bytes, this::finallyDialog)
+                    }
                 }
                 "/addToBookshelf" -> showDialogFragment(
                     AddToBookshelfDialog(url, true)
@@ -94,11 +96,29 @@ class OnLineImportActivity :
                     "replace" -> showDialogFragment(
                         ImportReplaceRuleDialog(url, true)
                     )
-                    else -> {
+                    else -> confirmOnlineImport(url) {
                         viewModel.determineType(url, this::finallyDialog)
                     }
                 }
-                else -> viewModel.determineType(url, this::finallyDialog)
+                else -> confirmOnlineImport(url) {
+                    viewModel.determineType(url, this::finallyDialog)
+                }
+            }
+        }
+    }
+
+    private fun confirmOnlineImport(url: String, onConfirm: () -> Unit) {
+        var confirmed = false
+        alert("确认在线导入", "是否从以下地址下载并导入配置？\n\n$url") {
+            okButton {
+                confirmed = true
+                onConfirm()
+            }
+            cancelButton()
+            onDismiss {
+                if (!confirmed) {
+                    finish()
+                }
             }
         }
     }

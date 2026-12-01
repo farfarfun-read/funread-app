@@ -24,13 +24,27 @@ interface RssSourceDao {
     @Query("select * from rssSources where sourceUrl in (:sourceUrls)")
     fun getRssSources(vararg sourceUrls: String): List<RssSource>
 
-    @get:Query("SELECT * FROM rssSources order by customOrder")
+    @get:Query(
+        """SELECT * FROM rssSources
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
+    )
     val all: List<RssSource>
 
     @get:Query("select count(sourceUrl) from rssSources")
     val size: Int
 
-    @Query("SELECT * FROM rssSources order by customOrder")
+    @Query(
+        """SELECT * FROM rssSources
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
+    )
     fun flowAll(): Flow<List<RssSource>>
 
     @Query(
@@ -39,7 +53,11 @@ interface RssSourceDao {
         or sourceUrl like '%' || :key || '%' 
         or sourceGroup like '%' || :key || '%'
         or sourceComment like '%' || :key || '%'
-        order by customOrder"""
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
     )
     fun flowSearch(key: String): Flow<List<RssSource>>
 
@@ -49,14 +67,32 @@ interface RssSourceDao {
         or sourceGroup like :key || ',%' 
         or sourceGroup like  '%,' || :key
         or sourceGroup like  '%,' || :key || ',%')
-        order by customOrder"""
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
     )
     fun flowGroupSearch(key: String): Flow<List<RssSource>>
 
-    @Query("SELECT * FROM rssSources where enabled = 1 order by customOrder")
+    @Query(
+        """SELECT * FROM rssSources where enabled = 1
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
+    )
     fun flowEnabled(): Flow<List<RssSource>>
 
-    @Query("SELECT * FROM rssSources where enabled = 0 order by customOrder")
+    @Query(
+        """SELECT * FROM rssSources where enabled = 0
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
+    )
     fun flowDisabled(): Flow<List<RssSource>>
 
     @Query("select * from rssSources where loginUrl is not null and loginUrl != ''")
@@ -72,7 +108,11 @@ interface RssSourceDao {
             or sourceGroup like '%' || :searchKey || '%' 
             or sourceUrl like '%' || :searchKey || '%'
             or sourceComment like '%' || :searchKey || '%') 
-        order by customOrder"""
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
     )
     fun flowEnabled(searchKey: String): Flow<List<RssSource>>
 
@@ -82,7 +122,11 @@ interface RssSourceDao {
         or sourceGroup like :searchKey || ',%' 
         or sourceGroup like  '%,' || :searchKey
         or sourceGroup like  '%,' || :searchKey || ',%') 
-        order by customOrder"""
+        order by case
+            when sourceUrl like 'https://farfarfun-read.github.io/funread-cache/%' then 0
+            when lower(coalesce(sourceGroup, '')) = 'funread' then 1
+            else 2
+        end, customOrder"""
     )
     fun flowEnabledByGroup(searchKey: String): Flow<List<RssSource>>
 

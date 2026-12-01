@@ -86,10 +86,11 @@
 
         <ImageView
             android:id="@+id/iv_brightness_auto"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_margin="8dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/brightness_auto"
+            android:padding="10dp"
             android:src="@drawable/ic_brightness_auto"
             tools:ignore="ImageContrastCheck" />
 
@@ -109,10 +110,11 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/vw_brightness_pos_adjust"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_margin="8dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/adjust_pos"
+            android:padding="10dp"
             android:src="@drawable/ic_swap_horiz"
             app:tint="@color/white" />
 
@@ -234,23 +236,23 @@
                     android:id="@+id/tv_pre"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
                     android:enabled="false"
                     android:focusable="true"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/previous_chapter"
                     android:textColor="@color/primaryText"
-                    android:textSize="14sp"
-                    tools:ignore="TouchTargetSizeCheck" />
+                    android:textSize="14sp" />
 
                 <com.farfarfun.funread.lib.theme.view.ThemeSeekBar
                     android:id="@+id/seek_read_page"
                     android:layout_width="0dp"
-                    android:layout_height="25dp"
+                    android:layout_height="28dp"
                     android:layout_gravity="center_vertical"
                     android:layout_weight="1" />
 
@@ -258,18 +260,18 @@
                     android:id="@+id/tv_next"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
                     android:enabled="false"
                     android:focusable="true"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/next_chapter"
                     android:textColor="@color/primaryText"
-                    android:textSize="14sp"
-                    tools:ignore="TouchTargetSizeCheck" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <LinearLayout

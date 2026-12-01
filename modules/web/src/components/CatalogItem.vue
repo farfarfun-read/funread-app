@@ -35,17 +35,29 @@ const catas = computed(() => {
 
 <style lang="scss" scoped>
 .selected {
-  color: #eb4259;
+  color: #c8233a;
+  font-weight: 600;
+}
+:global(.night) .selected {
+  color: #ff7a8a;
 }
 .wrapper {
   display: flex;
+  gap: 12px;
 
   .cata-text {
-    width: 100%;
-    margin-right: 26px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 6px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(16, 95, 250, 0.08);
+    }
   }
 }
 </style>

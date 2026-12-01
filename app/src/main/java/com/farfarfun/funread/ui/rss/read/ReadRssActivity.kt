@@ -36,6 +36,7 @@ import com.farfarfun.funread.databinding.ActivityRssReadBinding
 import com.farfarfun.funread.help.config.AppConfig
 import com.farfarfun.funread.help.http.CookieManager
 import com.farfarfun.funread.lib.dialogs.SelectItem
+import com.farfarfun.funread.lib.dialogs.alert
 import com.farfarfun.funread.lib.dialogs.selector
 import com.farfarfun.funread.lib.theme.accentColor
 import com.farfarfun.funread.lib.theme.primaryTextColor
@@ -202,9 +203,11 @@ class ReadRssActivity : VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>
         viewModel.delFavorite()
     }
 
-    @JavascriptInterface
-    fun isNightTheme(): Boolean {
-        return AppConfig.isNightTheme
+    private class RssThemeJsBridge {
+        @JavascriptInterface
+        fun isNightTheme(): Boolean {
+            return AppConfig.isNightTheme
+        }
     }
 
     private fun initView() {
@@ -216,7 +219,7 @@ class ReadRssActivity : VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+    @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView() {
         binding.progressBar.fontColor = accentColor
         binding.webView.webChromeClient = CustomWebChromeClient()
@@ -224,12 +227,13 @@ class ReadRssActivity : VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>
         binding.webView.settings.apply {
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             domStorageEnabled = true
+            allowFileAccess = false
             allowContentAccess = true
             builtInZoomControls = true
             displayZoomControls = false
             setDarkeningAllowed(AppConfig.isNightTheme)
         }
-        binding.webView.addJavascriptInterface(this, "thisActivity")
+        binding.webView.addJavascriptInterface(RssThemeJsBridge(), "thisActivity")
         binding.webView.setOnLongClickListener {
             val hitTestResult = binding.webView.hitTestResult
             if (hitTestResult.type == WebView.HitTestResult.IMAGE_TYPE ||
@@ -518,13 +522,31 @@ class ReadRssActivity : VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>
             }
         }
 
-        @SuppressLint("WebViewClientOnReceivedSslError")
         override fun onReceivedSslError(
             view: WebView?,
             handler: SslErrorHandler?,
             error: SslError?
         ) {
-            handler?.proceed()
+            if (isFinishing || isDestroyed) {
+                handler?.cancel()
+                return
+            }
+            var handled = false
+            alert("安全警告", "网站 SSL 证书验证失败（${error?.url.orEmpty()}），是否仍要继续访问？") {
+                okButton {
+                    handled = true
+                    handler?.proceed()
+                }
+                cancelButton {
+                    handled = true
+                    handler?.cancel()
+                }
+                onDismiss {
+                    if (!handled) {
+                        handler?.cancel()
+                    }
+                }
+            }
         }
 
     }

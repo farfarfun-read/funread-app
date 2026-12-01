@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.AudioManager
@@ -16,6 +17,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.media.AudioFocusRequestCompat
 import androidx.media3.common.PlaybackException
@@ -625,14 +627,38 @@ class AudioPlayService : BaseService(),
      * 更新通知
      */
     override fun startForegroundNotification() {
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        } else {
+            0
+        }
+        try {
+            val placeholder = NotificationCompat.Builder(this, AppConst.channelIdReadAloud)
+                .setSmallIcon(R.drawable.ic_volume_up)
+                .setSubText(getString(R.string.audio))
+                .setContentTitle(AudioPlay.book?.name ?: getString(R.string.audio))
+                .setContentText(AudioPlay.durChapter?.title ?: getString(R.string.audio_play_s))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .build()
+            ServiceCompat.startForeground(this, NotificationId.AudioPlayService, placeholder, fgsType)
+        } catch (e: Exception) {
+            AppLog.put("创建音频播放通知出错,${e.localizedMessage}", e, true)
+            stopSelf()
+            return
+        }
         execute {
             try {
                 val notification = createNotification()
-                startForeground(NotificationId.AudioPlayService, notification.build())
+                ServiceCompat.startForeground(
+                    this@AudioPlayService,
+                    NotificationId.AudioPlayService,
+                    notification.build(),
+                    fgsType
+                )
             } catch (e: Exception) {
-                AppLog.put("创建音频播放通知出错,${e.localizedMessage}", e, true)
-                //创建通知出错不结束服务就会崩溃,服务必须绑定通知
-                stopSelf()
+                AppLog.put("更新音频播放通知出错,${e.localizedMessage}", e, true)
             }
         }
     }

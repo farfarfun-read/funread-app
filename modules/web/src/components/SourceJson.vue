@@ -3,7 +3,7 @@
     id="source-json"
     v-model="sourceString"
     type="textarea"
-    placeholder="这里输出序列化的JSON数据,可直接导入'阅读'APP"
+    placeholder="这里输出序列化的JSON数据,可直接导入'FunRead'APP"
     :rows="30"
     @change="update"
     style="margin-bottom: 4px"
@@ -39,6 +39,9 @@ watchEffect(async () => {
   width: 100%;
 }
 :deep(#source-json) {
-  height: calc(100vh - 50px);
+  height: calc(100vh - 110px);
+  font-family: var(--fr-font-mono);
+  font-size: 13px;
+  line-height: 1.55;
 }
 </style>

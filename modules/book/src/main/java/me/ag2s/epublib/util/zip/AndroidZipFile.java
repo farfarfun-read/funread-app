@@ -394,7 +394,17 @@ public class AndroidZipFile implements ZipConstants {
             case ZipOutputStream.STORED:
                 return is;
             case ZipOutputStream.DEFLATED:
-                return new InflaterInputStream(is, new Inflater(true));
+                final Inflater inflater = new Inflater(true);
+                return new InflaterInputStream(is, inflater) {
+                    @Override
+                    public void close() throws IOException {
+                        try {
+                            super.close();
+                        } finally {
+                            inflater.end();
+                        }
+                    }
+                };
             default:
                 throw new ZipException("Unknown compression method " + method);
         }
@@ -472,9 +482,11 @@ public class AndroidZipFile implements ZipConstants {
             synchronized (pfd) {
                 seek(pfd, filepos);
                 int count = PfdHelper.read(pfd, b, off, len);
-                if (count > 0)
-                    filepos += len;
-                return count;
+                if (count > 0) {
+                    filepos += count;
+                    return count;
+                }
+                return -1;
             }
         }
 

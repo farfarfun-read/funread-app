@@ -17,8 +17,9 @@
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/iv_seek_reduce"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="10dp"
         android:contentDescription="@string/reduce"
         android:src="@drawable/ic_reduce"
         android:background="?android:attr/selectableItemBackgroundBorderless"
@@ -27,15 +28,16 @@
     <com.farfarfun.funread.lib.theme.view.ThemeSeekBar
         android:id="@+id/seek_bar"
         android:layout_width="0dp"
-        android:layout_height="25dp"
+        android:layout_height="28dp"
         android:layout_gravity="center_vertical"
         android:layout_weight="4"
         android:max="10" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/iv_seek_plus"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="10dp"
         android:contentDescription="@string/plus"
         android:src="@drawable/ic_add"
         android:background="?android:attr/selectableItemBackgroundBorderless"

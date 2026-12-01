@@ -99,7 +99,7 @@ const search = (
   socket.onerror = wsOnError
 
   socket.onopen = () => {
-    socket.send(`{"key":"${searchKey}"}`)
+    socket.send(JSON.stringify({ key: searchKey }))
   }
   socket.onmessage = event => {
     try {
@@ -120,25 +120,25 @@ const saveBook = (book: BaseBook) =>
 const deleteBook = (book: BaseBook) =>
   ajax.post<FunReadApiResponse<string>>('deleteBook', book)
 
-const isBookSource = /bookSource/i.test(location.href)
+const isBookSourceRoute = () => /bookSource/i.test(location.href)
 
 // 源编辑API
 // Http
 const getSources = () =>
-  isBookSource ? ajax.get('getBookSources') : ajax.get('getRssSources')
+  isBookSourceRoute() ? ajax.get('getBookSources') : ajax.get('getRssSources')
 
 const saveSource = (data: Source) =>
-  isBookSource
+  isBookSourceRoute()
     ? ajax.post<FunReadApiResponse<string>>('saveBookSource', data)
     : ajax.post<FunReadApiResponse<string>>('saveRssSource', data)
 
 const saveSources = (data: Source[]) =>
-  isBookSource
+  isBookSourceRoute()
     ? ajax.post<FunReadApiResponse<Source[]>>('saveBookSources', data)
     : ajax.post<FunReadApiResponse<Source[]>>('saveRssSources', data)
 
 const deleteSource = (data: Source[]) =>
-  isBookSource
+  isBookSourceRoute()
     ? ajax.post<FunReadApiResponse<string>>('deleteBookSources', data)
     : ajax.post<FunReadApiResponse<string>>('deleteRssSources', data)
 
@@ -150,7 +150,7 @@ const debug = (
   /** @type {() => void} */ onFinish: () => void,
 ) => {
   const url = new URL(
-    `${isBookSource ? 'bookSource' : 'rssSource'}Debug`,
+    `${isBookSourceRoute() ? 'bookSource' : 'rssSource'}Debug`,
     funread_webSocket_entry_point,
   )
 

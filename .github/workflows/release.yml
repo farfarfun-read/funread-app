@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -59,12 +60,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run unit tests
-        run: ./gradlew testAppReleaseUnitTest
-
-      - name: Build signed Release APK
+      - name: Test & Build signed Release APK
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.p12
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
@@ -74,28 +73,41 @@ jobs:
             echo "::error::Missing Android signing secrets (RELEASE_KEYSTORE_BASE64 / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD)."
             exit 1
           fi
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
           EXTRA_ARGS=()
           if [ -n "$RELEASE_TAG" ]; then
             EXTRA_ARGS+=("-PVERSION_NAME=$RELEASE_TAG")
           fi
-          ./gradlew assembleAppRelease \
-            "${EXTRA_ARGS[@]}" \
-            -PRELEASE_STORE_FILE="$RUNNER_TEMP/release.p12" \
-            -PRELEASE_STORE_PASSWORD="$RELEASE_STORE_PASSWORD" \
-            -PRELEASE_KEY_ALIAS="$RELEASE_KEY_ALIAS" \
-            -PRELEASE_KEY_PASSWORD="$RELEASE_KEY_PASSWORD"
-          ls -lh app/build/outputs/apk/app/release/*.apk
+          ./gradlew \
+            testAppReleaseUnitTest \
+            :modules:rhino:testReleaseUnitTest \
+            :modules:book:testReleaseUnitTest \
+            assembleAppRelease \
+            "${EXTRA_ARGS[@]}"
+          (
+            cd app/build/outputs/apk/app/release
+            sha256sum *.apk > SHA256SUMS.txt
+            ls -lh *.apk SHA256SUMS.txt
+          )
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
 
       - name: Upload Release APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: funread-release-apk
-          path: app/build/outputs/apk/app/release/*.apk
+          path: |
+            app/build/outputs/apk/app/release/*.apk
+            app/build/outputs/apk/app/release/SHA256SUMS.txt
 
       - name: Upload Release APK to GitHub Release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" app/build/outputs/apk/app/release/*.apk --clobber
+          gh release upload "${{ github.event.release.tag_name }}" \
+            app/build/outputs/apk/app/release/*.apk \
+            app/build/outputs/apk/app/release/SHA256SUMS.txt \
+            --clobber

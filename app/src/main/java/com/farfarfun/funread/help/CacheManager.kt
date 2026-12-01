@@ -16,7 +16,11 @@ private val queryTTFMap = LruCache<String, QueryTTF>(4)
 private val memoryLruCache = object : LruCache<String, Any>(1024 * 1024 * 50) {
 
     override fun sizeOf(key: String, value: Any): Int {
-        return value.toString().memorySize()
+        return when (value) {
+            is ByteArray -> value.size.coerceAtLeast(1)
+            is CharSequence -> value.toString().memorySize().coerceAtLeast(1)
+            else -> value.toString().memorySize().coerceAtLeast(64)
+        }
     }
 
 }
@@ -29,6 +33,16 @@ object AppCacheManager {
 
     fun getQueryTTF(key: String): QueryTTF? {
         return queryTTFMap[key]
+    }
+
+    fun trimMemory() {
+        memoryLruCache.trimToSize(memoryLruCache.size() / 2)
+        queryTTFMap.evictAll()
+    }
+
+    fun clearMemory() {
+        memoryLruCache.evictAll()
+        queryTTFMap.evictAll()
     }
 
     fun clearSourceVariables() {
@@ -56,7 +70,7 @@ object CacheManager {
     @JvmOverloads
     fun put(key: String, value: Any, saveTime: Int = 0) {
         val deadline =
-            if (saveTime == 0) 0 else System.currentTimeMillis() + saveTime * 1000
+            if (saveTime == 0) 0L else System.currentTimeMillis() + saveTime.toLong() * 1000L
         when (value) {
             is ByteArray -> ACache.get().put(key, value, saveTime)
             else -> {

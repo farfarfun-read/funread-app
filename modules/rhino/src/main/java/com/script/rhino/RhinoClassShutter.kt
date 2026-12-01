@@ -92,6 +92,21 @@ object RhinoClassShutter : ClassShutter {
             "com.farfarfun.funread.data.AppDatabase_Impl",
             "com.farfarfun.funread.data.AppDatabaseKt",
             "com.farfarfun.funread.utils.ContextExtensionsKt",
+            "com.farfarfun.funread.utils.FileUtils",
+            "com.farfarfun.funread.utils.FileUtilsKt",
+            "com.farfarfun.funread.utils.FileExtensionsKt",
+            "com.farfarfun.funread.help.AppWebDav",
+            "com.farfarfun.funread.help.config",
+            "com.farfarfun.funread.help.storage",
+            "com.farfarfun.funread.help.http.CookieStore",
+            "com.farfarfun.funread.help.http.CookieManager",
+            "com.farfarfun.funread.help.http.HttpHelperKt",
+            "com.farfarfun.funread.help.update",
+            "com.farfarfun.funread.api",
+            "com.farfarfun.funread.web",
+            "com.farfarfun.funread.lib.cronet",
+            "com.farfarfun.funread.lib.webdav",
+            "kotlin.io",
             "androidx.core.content.FileProvider",
             "splitties.init.AppCtxKt",
             "okio.JvmSystemFileSystem",
@@ -170,7 +185,7 @@ object RhinoClassShutter : ClassShutter {
                 return false
             }
         }
-        return true
+        return visibleToScripts(clazz.name)
     }
 
     fun wrapJavaClass(scope: Scriptable, javaClass: Class<*>): Scriptable {

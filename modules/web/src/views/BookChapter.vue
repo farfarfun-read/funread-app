@@ -5,15 +5,30 @@
     :class="{ night: isNight, day: !isNight }"
     @click="showToolBar = !showToolBar"
   >
-    <div class="tool-bar" :style="leftBarTheme">
+    <div
+      class="tool-bar"
+      :class="{ 'bar-hidden': miniInterface && !showToolBar }"
+      :style="leftBarTheme"
+      @click.stop
+    >
       <div class="tools">
+        <div
+          v-if="miniInterface"
+          class="tool-icon"
+          @click="popCataVisible = true"
+        >
+          <div class="iconfont">&#58905;</div>
+          <div class="icon-text">目录</div>
+        </div>
         <el-popover
+          v-else
           placement="right"
           :width="popupWidth"
           trigger="click"
           :show-arrow="false"
           v-model:visible="popCataVisible"
           popper-class="pop-cata"
+          popper-style="padding: 0; border-radius: 12px; overflow: hidden;"
         >
           <PopCatalog @getContent="getContent" class="popup" />
           <template #reference>
@@ -23,13 +38,24 @@
             </div>
           </template>
         </el-popover>
+        <div
+          v-if="miniInterface"
+          class="tool-icon"
+          :class="{ 'no-point': noPoint }"
+          @click="readSettingsVisible = true"
+        >
+          <div class="iconfont">&#58971;</div>
+          <div class="icon-text">设置</div>
+        </div>
         <el-popover
+          v-else
           placement="right"
           :width="popupWidth"
           trigger="click"
           :show-arrow="false"
           v-model:visible="readSettingsVisible"
           popper-class="pop-setting"
+          popper-style="padding: 0; border-radius: 12px; overflow: hidden;"
         >
           <read-settings class="popup" />
           <template #reference>
@@ -57,7 +83,12 @@
         </div>
       </div>
     </div>
-    <div class="read-bar" :style="rightBarTheme">
+    <div
+      class="read-bar"
+      :class="{ 'bar-hidden': miniInterface && !showToolBar }"
+      :style="rightBarTheme"
+      @click.stop
+    >
       <div class="tools">
         <div
           class="tool-icon"
@@ -77,6 +108,26 @@
         </div>
       </div>
     </div>
+    <el-drawer
+      v-if="miniInterface"
+      v-model="popCataVisible"
+      direction="ltr"
+      size="84%"
+      :with-header="false"
+      class="reader-drawer"
+    >
+      <PopCatalog @getContent="getContent" />
+    </el-drawer>
+    <el-drawer
+      v-if="miniInterface"
+      v-model="readSettingsVisible"
+      direction="btt"
+      size="auto"
+      :with-header="false"
+      class="reader-drawer"
+    >
+      <read-settings />
+    </el-drawer>
     <div class="chapter-bar"></div>
     <div class="chapter" ref="content" :style="chapterTheme">
       <div class="content">
@@ -170,7 +221,9 @@ watchEffect(() => {
   }
 })
 const loadMore = () => {
-  const index = chapterData.value.slice(-1)[0].index
+  const lastChapter = chapterData.value[chapterData.value.length - 1]
+  if (!lastChapter) return
+  const index = lastChapter.index
   if (catalog.value.length - 1 > index) {
     getContent(index + 1, false)
     store.saveBookProgress() // 保存的是上一章的进度，不是预载的本章进度
@@ -233,7 +286,6 @@ const leftBarTheme = computed(() => {
     marginLeft: miniInterface.value
       ? 0
       : -(store.config.readWidth / 2 + 68) + 'px',
-    display: miniInterface.value && !showToolBar.value ? 'none' : 'block',
   }
 })
 const rightBarTheme = computed(() => {
@@ -242,7 +294,6 @@ const rightBarTheme = computed(() => {
     marginRight: miniInterface.value
       ? 0
       : -(store.config.readWidth / 2 + 52) + 'px',
-    display: miniInterface.value && !showToolBar.value ? 'none' : 'block',
   }
 })
 
@@ -259,7 +310,7 @@ const onResize = () => {
 const checkPageWidth = (readWidth: number) => {
   if (store.miniInterface) return
   if (readWidth < 640) store.config.readWidth = 640
-  if (readWidth + 2 * 68 > window.innerWidth) store.config.readWidth -= 160
+  if (readWidth + 2 * 68 > window.innerWidth) store.config.readWidth -= 80
 }
 watch(
   () => store.config.readWidth,
@@ -510,7 +561,10 @@ onMounted(async () => {
       if (infiniteLoading.value === true) scrollObserver.observe(loading.value)
       //第二次点击同一本书 页面标题不会变化
       document.title = '...'
-      document.title = (name as string) + ' | ' + chapters[chapterIndex].title
+      const chapterTitle = chapters[chapterIndex]?.title ?? ''
+      document.title = chapterTitle
+        ? `${name as string} | ${chapterTitle}`
+        : (name as string)
     }),
   )
 })
@@ -670,53 +724,69 @@ onBeforeRouteLeave(async (to, from, next) => {
   }
 }
 
+:deep(.reader-drawer .el-drawer__body) {
+  padding: 0;
+}
+
 .day {
   :deep(.popup) {
     box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.12),
-      0 0 6px rgba(0, 0, 0, 0.04);
+      0 6px 20px rgba(0, 0, 0, 0.12),
+      0 2px 6px rgba(0, 0, 0, 0.06);
   }
 
   :deep(.tool-icon) {
     border: 1px solid rgba(0, 0, 0, 0.1);
     margin-top: -1px;
-    color: #000;
+    color: #1f2329;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+      color: var(--fr-accent);
+    }
 
     .icon-text {
-      color: rgba(0, 0, 0, 0.4);
+      color: rgba(0, 0, 0, 0.68);
     }
   }
 
   :deep(.chapter) {
-    border: 1px solid #d8d8d8;
-    color: #262626;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #23201c;
   }
 }
 
 .night {
   :deep(.popup) {
     box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.48),
-      0 0 6px rgba(0, 0, 0, 0.16);
+      0 6px 24px rgba(0, 0, 0, 0.55),
+      0 2px 8px rgba(0, 0, 0, 0.25);
   }
 
   :deep(.tool-icon) {
-    border: 1px solid #444;
+    border: 1px solid #303642;
     margin-top: -1px;
-    color: #666;
+    color: #c8cdd3;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--fr-accent);
+    }
 
     .icon-text {
-      color: #666;
+      color: #9ca3af;
     }
   }
 
   :deep(.chapter) {
-    border: 1px solid #444;
-    color: #666;
+    border: 1px solid #2b313d;
+    color: #c8cdd3;
   }
 
   :deep(.popper__arrow) {
-    background: #666;
+    background: #303642;
   }
 }
 
@@ -728,13 +798,29 @@ onBeforeRouteLeave(async (to, from, next) => {
       left: 0;
       width: 100vw;
       margin-left: 0 !important;
+      padding-top: env(safe-area-inset-top);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+
+      &.bar-hidden {
+        transform: translateY(-100%);
+        opacity: 0;
+        pointer-events: none;
+      }
 
       .tools {
         flex-direction: row;
-        justify-content: space-between;
+        justify-content: space-around;
 
         .tool-icon {
           border: none;
+          min-height: 48px;
+          height: auto;
+          padding: 8px 10px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
         }
       }
     }
@@ -743,18 +829,35 @@ onBeforeRouteLeave(async (to, from, next) => {
       right: 0;
       width: 100vw;
       margin-right: 0 !important;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.12);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+
+      &.bar-hidden {
+        transform: translateY(100%);
+        opacity: 0;
+        pointer-events: none;
+      }
 
       .tools {
         flex-direction: row;
         justify-content: space-between;
-        padding: 0 15px;
+        padding: 4px 16px;
 
         .tool-icon {
           border: none;
           width: auto;
+          min-height: 48px;
+          height: auto;
+          padding: 10px 14px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 14px;
 
           .iconfont {
             display: inline-block;
+            margin: 0;
           }
         }
       }

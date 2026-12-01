@@ -76,19 +76,25 @@ public class UmdUtils {
      */
     public static byte[] decompress(byte[] compress) throws Exception {
         Inflater inflater = new Inflater();
-        inflater.reset();
-        inflater.setInput(compress);
+        try {
+            inflater.reset();
+            inflater.setInput(compress);
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream(compress.length);
-        try (baos) {
-            byte[] buff = new byte[BUFFER_SIZE];
-            while (!inflater.finished()) {
-                int count = inflater.inflate(buff);
-                baos.write(buff, 0, count);
+            try (ByteArrayOutputStream baos = new ByteArrayOutputStream(compress.length)) {
+                byte[] buff = new byte[BUFFER_SIZE];
+                while (!inflater.finished()) {
+                    int count = inflater.inflate(buff);
+                    if (count > 0) {
+                        baos.write(buff, 0, count);
+                    } else if (inflater.needsInput() || inflater.needsDictionary()) {
+                        break;
+                    }
+                }
+                return baos.toByteArray();
             }
+        } finally {
+            inflater.end();
         }
-        inflater.end();
-        return baos.toByteArray();
     }
 
 
@@ -101,14 +107,13 @@ public class UmdUtils {
     }
 
     public static byte[] readFile(File f) throws IOException {
-        try (FileInputStream fis = new FileInputStream(f)) {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            BufferedInputStream bis = new BufferedInputStream(fis);
-            int ch;
-            while ((ch = bis.read()) >= 0) {
-                baos.write(ch);
+        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(f));
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[BUFFER_SIZE];
+            int read;
+            while ((read = bis.read(buffer)) != -1) {
+                baos.write(buffer, 0, read);
             }
-            baos.flush();
             return baos.toByteArray();
         }
     }

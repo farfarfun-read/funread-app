@@ -231,7 +231,7 @@ class DownloadService : BaseService() {
             .setGroupSummary(true)
             .setOngoing(true)
             .build()
-        startForeground(NotificationId.DownloadService, notification)
+        startDataSyncForeground(NotificationId.DownloadService, notification)
     }
 
     /**

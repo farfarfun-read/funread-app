@@ -45,6 +45,8 @@ public class EpubWriter {
 
     public EpubWriter(BookProcessor bookProcessor) {
         this.bookProcessor = bookProcessor;
+        this.epubWriterProcessor = new EpubWriterProcessor();
+        this.epubWriterProcessor.setTotalProgress(3);
     }
 
     public EpubWriter setCallback(EpubWriterProcessor.Callback callback) {
@@ -58,16 +60,15 @@ public class EpubWriter {
         }
         epubWriterProcessor.setTotalProgress(epubWriterProcessor.getTotalProgress() + book.getResources().size());
         book = processBook(book);
-        ZipOutputStream resultStream = new ZipOutputStream(out);
-        //resultStream.setLevel(ZipOutputStream.STORED);
-        writeMimeType(resultStream);
-        writeContainer(resultStream);
-        initTOCResource(book);
-        epubWriterProcessor.updateCurrentProgress(1);
-        writeResources(book, resultStream);
-        writePackageDocument(book, resultStream);
-        epubWriterProcessor.updateCurrentProgress(epubWriterProcessor.getCurrentProgress() + 1);
-        resultStream.close();
+        try (ZipOutputStream resultStream = new ZipOutputStream(out)) {
+            writeMimeType(resultStream);
+            writeContainer(resultStream);
+            initTOCResource(book);
+            epubWriterProcessor.updateCurrentProgress(1);
+            writeResources(book, resultStream);
+            writePackageDocument(book, resultStream);
+            epubWriterProcessor.updateCurrentProgress(epubWriterProcessor.getCurrentProgress() + 1);
+        }
         epubWriterProcessor.updateCurrentProgress(epubWriterProcessor.getCurrentProgress() + 1);
         if (Objects.nonNull(epubWriterProcessor.getCallback())) {
             epubWriterProcessor.getCallback().onEnd(book);
@@ -121,10 +122,9 @@ public class EpubWriter {
         }
         try {
             resultStream.putNextEntry(new ZipEntry("OEBPS/" + resource.getHref()));
-            InputStream inputStream = resource.getInputStream();
-
-            IOUtil.copy(inputStream, resultStream);
-            inputStream.close();
+            try (InputStream inputStream = resource.getInputStream()) {
+                IOUtil.copy(inputStream, resultStream);
+            }
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);
         }

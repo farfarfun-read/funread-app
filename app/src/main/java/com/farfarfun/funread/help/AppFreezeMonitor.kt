@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import com.farfarfun.funread.help.config.AppConfig
 import com.farfarfun.funread.utils.LogUtils
 
@@ -24,20 +25,29 @@ object AppFreezeMonitor {
     }
 
     private var registeredReceiver = false
+    private var monitorRunnable: Runnable? = null
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     fun init(context: Context) {
+        monitorRunnable?.let {
+            handler.removeCallbacks(it)
+            monitorRunnable = null
+        }
         if (!AppConfig.recordLog) {
             if (registeredReceiver) {
                 registeredReceiver = false
-                context.unregisterReceiver(screenStatusReceiver)
+                runCatching { context.unregisterReceiver(screenStatusReceiver) }
             }
             return
         }
 
         if (!registeredReceiver) {
             registeredReceiver = true
-            context.registerReceiver(screenStatusReceiver, screenStatusReceiver.filter)
+            ContextCompat.registerReceiver(
+                context,
+                screenStatusReceiver,
+                screenStatusReceiver.filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
         }
 
         var previous = SystemClock.uptimeMillis()
@@ -54,11 +64,12 @@ object AppFreezeMonitor {
 
                 previous = current
 
-                if (AppConfig.recordLog) {
+                if (AppConfig.recordLog && monitorRunnable === this) {
                     handler.postDelayed(this, 3000)
                 }
             }
         }
+        monitorRunnable = runnable
         handler.postDelayed(runnable, 3000)
     }
 

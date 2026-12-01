@@ -67,7 +67,7 @@ object CookieManager {
                 .build()
         }.onFailure {
             CookieStore.removeCookie(url)
-            val msg = "设置cookie出错，已清除cookie $domain cookie:$newCookie\n$it"
+            val msg = "设置cookie出错，已清除cookie $domain\n${it.localizedMessage}"
             AppLog.put(msg, it)
         }
 
@@ -99,10 +99,8 @@ object CookieManager {
     }
 
     fun mergeCookiesToMap(vararg cookies: String?): MutableMap<String, String> {
-        return cookies.filterNotNull().map {
-            CookieStore.cookieToMap(it)
-        }.reduce { acc, cookieMap ->
-            acc.apply { putAll(cookieMap) }
+        return cookies.filterNotNull().fold(linkedMapOf()) { acc, cookie ->
+            acc.apply { putAll(CookieStore.cookieToMap(cookie)) }
         }
     }
 

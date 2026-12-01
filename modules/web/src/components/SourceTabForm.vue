@@ -30,7 +30,8 @@
           <el-input
             v-if="type == 'String' && typeof namespace != 'undefined'"
             type="textarea"
-            v-model="currentSource[namespace][id]"
+            :model-value="getNestedValue(namespace, id)"
+            @update:model-value="(val: string) => setNestedValue(namespace, id, val)"
             :placeholder="hint"
             autosize
           />
@@ -70,6 +71,25 @@ const store = useSourceStore()
 defineProps<{ config: SourceConfig }>()
 
 const currentSource = computed(() => store.currentSource)
+
+const getNestedValue = (namespace: string, id: string): string => {
+  const sourceRecord = currentSource.value as unknown as Record<
+    string,
+    Record<string, string> | undefined
+  >
+  return sourceRecord[namespace]?.[id] ?? ''
+}
+
+const setNestedValue = (namespace: string, id: string, value: string) => {
+  const sourceRecord = currentSource.value as unknown as Record<
+    string,
+    Record<string, string> | undefined
+  >
+  if (!sourceRecord[namespace] || typeof sourceRecord[namespace] !== 'object') {
+    sourceRecord[namespace] = {}
+  }
+  sourceRecord[namespace]![id] = value
+}
 /* 
 修改currentSource的属性 没有直接修改本身
 const { currentSource } = storeToRefs(store);

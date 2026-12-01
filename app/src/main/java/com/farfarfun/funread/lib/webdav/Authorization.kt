@@ -19,7 +19,7 @@ data class Authorization(
         private set
 
     override fun toString(): String {
-        return "$username:$password"
+        return "$username:***"
     }
 
     constructor(serverID: Long) : this(

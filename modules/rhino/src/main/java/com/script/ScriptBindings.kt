@@ -10,7 +10,7 @@ class ScriptBindings : NativeObject() {
         private val topLevelScope: ScriptableObject by lazy {
             val cx = Context.enter()
             try {
-                cx.initStandardObjects()
+                cx.initStandardObjects(null, true)
             } finally {
                 Context.exit()
             }

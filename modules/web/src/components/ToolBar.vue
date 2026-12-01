@@ -2,13 +2,19 @@
   <div class="menu flex-column-center">
     <el-button
       v-for="button in buttons"
-      size="large"
+      size="default"
+      :type="button.type"
+      :plain="button.plain"
+      :icon="button.icon"
       :key="button.name"
       @click="button.action"
     >
       {{ button.name }}
     </el-button>
-    <el-button size="large" @click="() => (hotkeysDialogVisible = true)"
+    <el-button
+      size="default"
+      :icon="Setting"
+      @click="() => (hotkeysDialogVisible = true)"
       >快捷键</el-button
     >
   </div>
@@ -66,7 +72,21 @@
 
 <script setup lang="ts">
 import API from '@api'
-import { CircleCheckFilled, Edit } from '@element-plus/icons-vue'
+import type { Component } from 'vue'
+import {
+  Check,
+  CircleCheckFilled,
+  DArrowLeft,
+  DArrowRight,
+  Delete,
+  DeleteFilled,
+  Download,
+  Edit,
+  RefreshLeft,
+  Setting,
+  Upload,
+  VideoPlay,
+} from '@element-plus/icons-vue'
 import hotkeys from 'hotkeys-js'
 import { getSourceName, isInvaildSource, normalizeSource } from '../utils/souce'
 
@@ -119,7 +139,7 @@ const push = () => {
           store.setPushReturnSources(okData)
         }
         ElMessage({
-          message: `批量推送源到「阅读3.0APP」\n共计: ${
+          message: `批量推送源到「FunRead」\n共计: ${
             sources.length
           } 条\n成功: ${okData.length} 条\n失败: ${
             sources.length - okData.length
@@ -173,7 +193,7 @@ const saveSource = () => {
       const sourceName = getSourceName(source)
       if (data.isSuccess) {
         ElMessage({
-          message: `源《${sourceName}》已成功保存到「阅读3.0APP」`,
+          message: `源《${sourceName}》已成功保存到「FunRead」`,
           type: 'success',
         })
         //save to store
@@ -197,20 +217,29 @@ const debug = () => {
   store.startDebug()
 }
 
-const buttons = ref<{ name: string; hotKeys: string[]; action: () => void }[]>(
+interface ToolButton {
+  name: string
+  hotKeys: string[]
+  action: () => void
+  icon: Component
+  type?: '' | 'primary' | 'success' | 'warning' | 'danger' | 'info'
+  plain?: boolean
+}
+
+const buttons = ref<ToolButton[]>(
   Array.of(
-    { name: '⇈推送源', hotKeys: [], action: push },
-    { name: '⇊拉取源', hotKeys: [], action: pull },
-    { name: '⋙生成源', hotKeys: [], action: conver2Tab },
-    { name: '⋘编辑源', hotKeys: [], action: conver2Source },
-    { name: '✗清空表单', hotKeys: [], action: clearEdit },
-    { name: '↶撤销操作', hotKeys: [], action: undo },
-    { name: '↷重做操作', hotKeys: [], action: redo },
-    { name: '⇏调试源', hotKeys: [], action: debug },
-    { name: '✓保存源', hotKeys: [], action: saveSource },
+    { name: '推送源', hotKeys: [], action: push, icon: markRaw(Upload) },
+    { name: '拉取源', hotKeys: [], action: pull, icon: markRaw(Download) },
+    { name: '生成源', hotKeys: [], action: conver2Tab, icon: markRaw(DArrowRight) },
+    { name: '编辑源', hotKeys: [], action: conver2Source, icon: markRaw(DArrowLeft) },
+    { name: '清空表单', hotKeys: [], action: clearEdit, icon: markRaw(Delete), type: 'danger', plain: true },
+    { name: '撤销操作', hotKeys: [], action: undo, icon: markRaw(RefreshLeft) },
+    { name: '清除历史', hotKeys: [], action: redo, icon: markRaw(DeleteFilled), type: 'danger', plain: true },
+    { name: '调试源', hotKeys: [], action: debug, icon: markRaw(VideoPlay), type: 'primary', plain: true },
+    { name: '保存源', hotKeys: [], action: saveSource, icon: markRaw(Check), type: 'primary' },
   ),
 )
-const hotkeysDialogVisible = ref(true)
+const hotkeysDialogVisible = ref(false)
 
 const recordKeyDowning = ref(false)
 
@@ -305,8 +334,12 @@ function readHotkeysConfig() {
 onMounted(() => {
   /**读取热键配置 */
   if (readHotkeysConfig()) {
-    hotkeysDialogVisible.value = false
+    bindHotKeys()
   }
+})
+
+onUnmounted(() => {
+  hotkeys.unbind()
 })
 </script>
 
@@ -322,10 +355,28 @@ onMounted(() => {
   justify-content: center;
 }
 
+.menu {
+  padding: 12px 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .menu > .el-button {
-  margin: 4px;
-  padding: 1em;
-  width: 6em;
+  margin: 0 !important;
+  width: 108px;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .menu > .el-button {
+    width: auto;
+  }
 }
 
 .hotkeys-item {

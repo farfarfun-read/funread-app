@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Spinner" parent="android:Theme.Holo" />
+    <style name="Spinner" parent="ThemeOverlay.AppCompat.Dark" />
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark">
         <item name="overlapAnchor">false</item>

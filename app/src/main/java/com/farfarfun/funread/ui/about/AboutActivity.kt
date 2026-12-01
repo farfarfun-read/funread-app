@@ -17,8 +17,6 @@ import com.farfarfun.funread.base.BaseActivity
 import com.farfarfun.funread.constant.AppConst.appInfo
 import com.farfarfun.funread.databinding.ActivityAboutBinding
 import com.farfarfun.funread.lib.theme.accentColor
-import com.farfarfun.funread.lib.theme.filletBackground
-import com.farfarfun.funread.utils.ColorUtils
 import com.farfarfun.funread.utils.dpToPx
 import com.farfarfun.funread.utils.openUrl
 import com.farfarfun.funread.utils.share
@@ -33,8 +31,6 @@ class AboutActivity : BaseActivity<ActivityAboutBinding>() {
         get() = supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) as? AboutFragment
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        binding.llAbout.background = filletBackground
-
         // Rounded clip for the launcher icon in the Hero card
         binding.ivAppIcon.clipToOutline = true
         binding.ivAppIcon.outlineProvider = object : ViewOutlineProvider() {
@@ -48,7 +44,11 @@ class AboutActivity : BaseActivity<ActivityAboutBinding>() {
             if (it.startsWith("v", ignoreCase = true)) it else "v$it"
         }
         binding.tvVersionPill.text = displayVersion
-        val onAccent = if (ColorUtils.isColorLight(accentColor)) Color.BLACK else Color.WHITE
+        val onAccent = if (androidx.core.graphics.ColorUtils.calculateLuminance(accentColor) > 0.22) {
+            Color.BLACK
+        } else {
+            Color.WHITE
+        }
         binding.tvVersionPill.backgroundTintList = ColorStateList.valueOf(accentColor)
         binding.tvVersionPill.setTextColor(onAccent)
 

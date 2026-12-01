@@ -29,10 +29,20 @@
       >清空</el-button
     >
   </div>
-  <el-checkbox-group id="source-list" v-model="sourceUrlSelect">
+  <div class="list-meta">
+    <span>共 {{ sources.length }} 条源</span>
+    <span v-if="searchKey"> · 匹配 {{ sourcesFiltered.length }} 条</span>
+    <span v-if="sourceSelect.length > 0"> · 已选 {{ sourceSelect.length }} 条</span>
+  </div>
+  <el-empty
+    v-if="sourcesFiltered.length === 0"
+    :description="sources.length === 0 ? '暂无源，点击「拉取源」或「打开」导入' : '未找到匹配的源'"
+    :image-size="72"
+  />
+  <el-checkbox-group v-else id="source-list" v-model="sourceUrlSelect">
     <virtual-list
       style="height: 100%; overflow-y: auto; overflow-x: hidden"
-      :data-key="(source: Source) => getSourceName(source)"
+      :data-key="(source: Source) => getSourceUniqueKey(source)"
       :data-sources="sourcesFiltered"
       :data-component="SourceItem"
       :estimate-size="45"
@@ -46,7 +56,6 @@ import { Folder, Delete, Download, Search } from '@element-plus/icons-vue'
 import {
   isSourceMatches,
   getSourceUniqueKey,
-  getSourceName,
   convertSourcesToMap,
 } from '@utils/souce'
 import VirtualList from 'vue3-virtual-scroll-list'
@@ -84,12 +93,12 @@ const deleteSelectSources = () => {
   API.deleteSource(sourceSelectValue).then(({ data }) => {
     if (!data.isSuccess) return ElMessage.error(data.errorMsg)
     store.deleteSources(sourceSelectValue)
-    const sourceUrlSelectRawValue = toRaw(sourceUrlSelect.value)
-    sourceSelectValue.forEach(source => {
-      const index = sourceUrlSelectRawValue.indexOf(getSourceUniqueKey(source))
-      if (index > -1) sourceUrlSelectRawValue.splice(index, 1)
-    })
-    sourceUrlSelect.value = sourceUrlSelectRawValue
+    const deletedKeys = new Set(
+      sourceSelectValue.map(source => getSourceUniqueKey(source)),
+    )
+    sourceUrlSelect.value = sourceUrlSelect.value.filter(
+      url => !deletedKeys.has(url),
+    )
   })
 }
 const clearAllSources = () => {
@@ -121,14 +130,13 @@ const importSourceFile = () => {
   input.click()
 }
 
-const isBookSource = /bookSource/i.test(window.location.href)
 const outExport = () => {
   const exportFile = document.createElement('a')
   const sources =
       sourceUrlSelect.value.length === 0
         ? sourcesFiltered.value
         : sourceSelect.value,
-    sourceType = isBookSource ? 'BookSource' : 'RssSource'
+    sourceType = store.isBookSource ? 'BookSource' : 'RssSource'
 
   exportFile.download = `${sourceType}_${Date()
     .replace(/.*?\s(\d+)\s(\d+)\s(\d+:\d+:\d+).*/, '$2$1$3')
@@ -146,16 +154,30 @@ const outExport = () => {
 <style lang="scss" scoped>
 .tool {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+  justify-content: flex-start;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
+
+.list-meta {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
   margin: 4px 0;
-  justify-content: center;
 }
 
 #source-list {
-  margin-top: 6px;
-  height: calc(100vh - 112px - 7px);
+  margin-top: 4px;
+  height: calc(100vh - 190px);
   :deep(.el-checkbox) {
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    margin-right: 0;
     width: 100%;
+    box-sizing: border-box;
   }
 }
 </style>

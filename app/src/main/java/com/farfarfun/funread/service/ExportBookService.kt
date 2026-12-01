@@ -139,7 +139,7 @@ class ExportBookService : BaseService() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setGroup(groupKey)
             .setGroupSummary(true)
-        startForeground(NotificationId.ExportBookService, notification.build())
+        startDataSyncForeground(NotificationId.ExportBookService, notification.build())
     }
 
     private fun upExportNotification(finish: Boolean = false) {

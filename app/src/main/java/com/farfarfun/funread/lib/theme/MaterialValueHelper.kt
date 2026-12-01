@@ -30,7 +30,7 @@ fun Context.getSecondaryTextColor(dark: Boolean): Int {
     return if (dark) {
         ContextCompat.getColor(this, R.color.md_light_secondary)
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_primary_text)
+        ContextCompat.getColor(this, R.color.md_dark_secondary)
     }
 }
 
@@ -114,9 +114,9 @@ val Fragment.secondaryDisabledTextColor: Int
 
 val Context.buttonDisabledColor: Int
     get() = if (isDarkTheme) {
-        ContextCompat.getColor(this, R.color.md_dark_disabled)
-    } else {
         ContextCompat.getColor(this, R.color.md_light_disabled)
+    } else {
+        ContextCompat.getColor(this, R.color.md_dark_disabled)
     }
 
 val Context.isDarkTheme: Boolean
@@ -142,7 +142,7 @@ val Context.elevation: Float
 val Context.filletBackground: GradientDrawable
     get() {
         val background = GradientDrawable()
-        background.cornerRadius = 3f.dpToPx()
+        background.cornerRadius = 12f.dpToPx()
         background.setColor(backgroundColor)
         return background
     }
