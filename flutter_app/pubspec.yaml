@@ -1,0 +1,13 @@
+name: funread
+description: 阅读移动客户端
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.0.3
+  path_provider: ^2.1.5
+flutter:
+  uses-material-design: true
